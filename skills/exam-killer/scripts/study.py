@@ -6,6 +6,7 @@ import unicodedata
 from common import APP, choose_course, load, need, parse_ids, real_file, settings
 
 ASSETS = APP.parent / 'assets'
+MODES = ('teach', 'lesson', 'quiz', 'hint', 'checklist')
 # Use exactly the same first pass and calculator checkpoints as the books.
 sys.path.insert(0, str(APP / 'engine'))
 try:
@@ -23,8 +24,8 @@ def register(sub):
     cmd.add_argument('--ids', help='只练指定的圈题，按题册顺序')
     cmd.add_argument('--tier', choices=list('ABC'))
     cmd.add_argument('--first', action='store_true', help='只用解析册建议的首轮题')
-    cmd.add_argument('--mode', choices=['teach','quiz','hint','checklist'], default='teach',
-                     help='checklist 汇总已从勾题单确认的题号，须配合 --ids 使用')
+    cmd.add_argument('--mode', choices=MODES, default='teach',
+                     help='lesson 只讲一题并预览下道原题。checklist 汇总勾题单，须配合 --ids')
     cmd.add_argument('--size', type=int, choices=range(1,6), default=3, help='每批 1 至 5 题')
 
 
@@ -47,7 +48,8 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
     c = choose_course(cfg, course)
     name = cfg['课程'][c]
     fixed = cfg['模式']=='定稿复现'
-    need(mode in ('teach','quiz','hint','checklist') and size in range(1,6), '模式或批量不正确。')
+    need(mode in MODES and size in range(1,6), '模式或批量不正确。')
+    solutions = mode in ('teach', 'lesson')
     if mode=='checklist':
         need(ids is not None, '请用 --ids 提供已经辨认清楚的题号，不能把空白勾题单当整本。')
         need(start is None and chapter is None and tier is None and not first,
@@ -57,8 +59,8 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
         items = load(p/'数据'/f'revised{c}.json')['items']
         key = meta['记录标识']
         pages = {n: [q,a] for n,q,a,*_ in meta['题页答页留白']}
-        notes = load(ASSETS/'chapters.json')[c] if mode == 'teach' else {}
-        prompts = load(ASSETS/'prompts'/f'{c}.json') if mode in ('teach','hint') else {}
+        notes = load(ASSETS/'chapters.json')[c] if solutions else {}
+        prompts = load(ASSETS/'prompts'/f'{c}.json') if solutions or mode == 'hint' else {}
     else:
         from source import data_course
         from materials import index
@@ -97,11 +99,8 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
     pos = 0 if start is None else next((i for i,x in enumerate(seq) if x['n'] == start), -1)
     need(pos >= 0, '起点题号不在本次范围内，请核对科目、版本、筛选条件和原题号。')
     here = seq[pos]['chap']
-    # Do not fetch the next chapter's answers before its opening overview.
-    batch = []
-    for x in seq[pos:pos+(1 if mode == 'hint' else size)]:
-        if x['chap'] != here:
-            break
+    # Quiz and next-question preview share a positive list of student-visible fields.
+    def question(x):
         n = x['n']
         row = {'题号':n, '层':x['rank'], '题型':x['form'], '题干':x['q']}
         if x.get('opts'):
@@ -116,9 +115,18 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
             pics = [real_file(p/'附图',figures[n])] if x.get('diagram') else []
         if pics:
             row['题图'] = [str(f) for f in pics]
+        return row
+
+    batch = []
+    limit = 1 if mode in ('hint','lesson') else size
+    for x in seq[pos:pos+limit]:
+        if x['chap'] != here:
+            break
+        row = question(x)
+        n = x['n']
         if mode != 'quiz':
             row['提示'] = prompts[str(n)] if fixed else x['hint']
-        if mode == 'teach':
+        if solutions:
             if x.get('review','记录齐全') != '记录齐全':
                 row['待核对'] = x['review']
             else:
@@ -129,7 +137,7 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
                         row['订正'] = x['err']
                     if x.get('extra'):
                         row['变式'] = {'题干':x['extra'][0], '解析':x['extra'][1]}
-                    diagrams = sorted((ASSETS/'study').glob(prefix+'A*.png'))
+                    diagrams = sorted((ASSETS/'study').glob(f'{c}-{n:03d}-A*.png'))
                     if diagrams:
                         row['答图'] = [str(f) for f in diagrams]
                 if fixed and c == 'or':
@@ -140,9 +148,14 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
         batch.append(row)
     end = pos + len(batch)
     out = {'课程':name, '版本':key, '章':here, '范围内题数':len(seq), '当前序位':pos+1,
+           '本章题数':sum(x['chap']==here for x in items),
+           '本章选中题数':sum(x['chap']==here for x in seq),
            '题目':batch, '下一批从':seq[end]['n'] if end < len(seq) else None,
            '到章末':end == len(seq) or seq[end]['chap'] != here}
-    if mode == 'teach':
+    if mode == 'lesson':
+        # Preview never advances the cursor. Start the next chapter with its own map.
+        out['下一道原题'] = None if out['到章末'] else question(seq[end])
+    if solutions:
         out['章内考点'] = list(dict.fromkeys(x['topic'] for x in items if x['chap']==here))
         out.update(notes[here])
     return out

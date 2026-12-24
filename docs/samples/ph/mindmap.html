@@ -232,7 +232,7 @@ async function copy(button,chapter,topic,ids){
   const book=data.source==='样例'?'随附的样例题库':'我自己的题册';
   const version=data.source==='样例'?'':'（版本 '+data.version+'）';
   const request='$exam-killer 用'+book+'带我练《'+data.course+'》'+version+'的'+chapter.title+
-    '「'+topic.name+'」，按书序练 '+ids.join('、')+' 题。一次一道，等我作答后再讲。';
+    '「'+topic.name+'」，按书序练 '+ids.join('、')+' 题。一次一道。我作答就先核对，发 1 就讲完当前题或独立小问，再给下一道原题。';
   try{
     await navigator.clipboard.writeText(request);
     say('已复制练习请求，粘贴到 Codex 就能开始。');

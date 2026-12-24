@@ -6,13 +6,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT/'skills/exam-killer'
 sys.path.insert(0, str(SKILL/'scripts'))
 
-from common import LOCK, Stop, load, manifest
+from common import LOCK, Stop, load, manifest, settings
 from study import window
 
 
@@ -62,6 +64,53 @@ class Study(unittest.TestCase):
             self.assertEqual(at,total)
         self.assertEqual((count, chapters), (434, 16))
         self.assertEqual(pictures, {'题图':8,'答图':4})
+
+    def test_lesson_hides_next_solution_without_skipping_or_crossing_chapters(self):
+        # Check this immutable fixture once instead of hashing every PDF for each ID.
+        with patch('study.settings', return_value=settings(LOCK)), patch('study.load', lru_cache(None)(load)):
+            self.check_lesson_order()
+
+    def check_lesson_order(self):
+        books = load(LOCK/'定稿指纹.json')['题目']
+        previews = pictures = boundaries = jumps = 0
+        for code in books:
+            source = load(LOCK/'数据'/f'revised{code}.json')['items']
+            for i, q in enumerate(source):
+                nxt = source[i+1] if i+1 < len(source) else None
+                same = bool(nxt and nxt['chap'] == q['chap'])
+                lesson = window(LOCK, code, start=q['n'], size=5, mode='lesson')
+                self.assertEqual(ids(lesson), [q['n']])
+                self.assertEqual(lesson['当前序位'], i+1)
+                self.assertEqual(lesson['题目'][0]['答案'], q['a'])
+                self.assertEqual(lesson['本章题数'], sum(x['chap']==q['chap'] for x in source))
+                self.assertEqual(lesson['本章选中题数'], lesson['本章题数'])
+                self.assertEqual(lesson['下一批从'], nxt['n'] if nxt else None)
+                self.assertEqual(lesson['到章末'], not same)
+                if not same:
+                    self.assertIsNone(lesson['下一道原题'])
+                    boundaries += 1
+                    continue
+                preview = lesson['下一道原题']
+                self.assertEqual(preview, window(LOCK, code, start=nxt['n'], size=1, mode='quiz')['题目'][0])
+                self.assertEqual(preview['题干'], nxt['q'])
+                self.assertTrue(set(preview) <= {'题号','层','题型','题干','选项','题图','习题页'})
+                previews += 1
+                pictures += int('题图' in preview)
+                jumps += int(preview['题号'] != q['n']+1)
+        self.assertTrue(previews and pictures and boundaries and jumps)
+
+    def test_lesson_preserves_filter(self):
+        book = load(LOCK/'数据/revisedor.json')['items']
+        chapter = [x['n'] for x in book if x['chap'].startswith('第2章 ')]
+        wanted = f'{chapter[-1]},{chapter[0]}'
+        packet = window(LOCK,'运筹',ids=wanted,chapter='2',mode='lesson')
+        self.assertEqual(packet['本章题数'],len(chapter))
+        self.assertEqual(packet['本章选中题数'],2)
+        self.assertEqual(ids(packet),[chapter[0]])
+        self.assertEqual(packet['下一道原题']['题号'],chapter[-1])
+        end=window(LOCK,'运筹',ids=wanted,start=packet['下一批从'],mode='lesson')
+        self.assertIsNone(end['下一道原题'])
+        self.assertIsNone(end['下一批从'])
 
     def test_number_is_not_position(self):
         a=window(LOCK,'大物',chapter='第１３章',start=34)

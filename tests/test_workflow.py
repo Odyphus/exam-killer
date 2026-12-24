@@ -167,6 +167,10 @@ class Course(unittest.TestCase):
         doc['题目'][0]['提示']='画出每次操作后栈顶所在的位置。'
         save(p/'c02.json',doc)
         pending=window(p,'数据结构',chapter='线性结构')
+        lesson=window(p,'数据结构',chapter='线性结构',mode='lesson')
+        self.assertEqual(lesson['题目'],pending['题目'])
+        self.assertIsNone(lesson['下一道原题'])
+        self.assertEqual(lesson['本章题数'],1)
         self.assertEqual(pending['范围内题数'],1)
         self.assertTrue(pending['到章末'])
         marks=window(p,'数据结构',mode='checklist',ids=str(pending['题目'][0]['题号']))
