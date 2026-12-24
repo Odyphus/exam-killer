@@ -14,6 +14,9 @@
 
 **Exam Killer 是一套高效的考试速通方案。** 先弄清考什么，再用做题找出卡点，把时间留给还没掌握的内容。
 
+**[▶ 用 1 分钟看懂 Exam Killer](https://www.bilibili.com/video/BV16HSbzsE8v/)**　以运筹学为例，看怎么编题、在 Codex 里逐题讲解，再拍下勾题单安排二刷。<br>
+下载演示视频　[横屏 MP4 · 1:02](https://github.com/Odyphus/exam-killer/releases/download/v1.3.0/Exam-Killer.mp4) · [竖屏 MP4 · 0:53](https://github.com/Odyphus/exam-killer/releases/download/v1.3.0/Exam-Killer-vertical.mp4)
+
 一刷，合上答案先自己做，再让 AI 讲清难点。二刷，隔一段时间重做没把握的题。这样练结合了[主动回忆和间隔练习](#为什么这样复习)。
 
 这个 Codex Skill 有两种用法，选你现在需要的那一种。
