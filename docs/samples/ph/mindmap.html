@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>章节思维导图 · Exam Killer</title>
+<style>
+:root{
+ color-scheme:only light;
+ --canvas:#f1eee4;--paper:#faf8f1;--ink:#191b18;--soft:#3f433e;--muted:#61645e;
+ --line:#c8c6bb;--wire:#83988c;--green:#28594e;--tint:#dce7e1;
+ --serif:"Iowan Old Style","Noto Serif SC","Songti SC","STZhongsong","SimSun",serif;
+ --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.65 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;overflow-wrap:anywhere}
+main,header{width:min(1380px,92%);margin:auto}
+h1,p,h2{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{background:none;border:0;padding:0;text-align:left;min-height:44px}
+button:disabled{opacity:.36;cursor:default}
+button:not(:disabled):hover,summary:hover{color:var(--green);background:var(--tint)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+[hidden]{display:none!important}
+header,.brand,.nav,.controls,.actions,.self,.subline{display:flex;align-items:center;gap:12px}
+header,.controls{justify-content:space-between}
+header{min-height:74px;border-bottom:1px solid var(--ink);padding:12px 0}
+.brand{color:var(--green);gap:10px;line-height:1.1;flex:none}
+.brand svg{width:29px;height:29px}
+.brand b{font:700 23px/1 Georgia,serif;color:var(--ink);letter-spacing:-.03em}
+.brand span{color:var(--soft);font-size:14px;padding-left:14px;border-left:1px solid var(--line);margin-left:4px}
+.nav{gap:2px;min-width:0}
+.nav select,.nav button,.actions button{border-radius:2px;min-height:44px;font-size:14px;color:var(--ink)}
+.nav select{border:1px solid var(--line);background:var(--paper);padding:6px 10px;max-width:380px;min-width:0}
+.nav button{width:44px;flex:none;text-align:center;font:26px Georgia,serif}
+.controls{margin:12px 0 18px}
+.controls p{color:var(--muted);font-size:14px}
+.actions{gap:4px;flex:none}
+.actions button{color:var(--green);padding:4px 13px;font-weight:600}
+.actions button:last-child{padding-right:8px}
+.actions button[aria-pressed=true]{background:var(--tint)}
+#chart{display:grid;position:relative;grid-template-columns:minmax(0,23fr) minmax(0,70fr);gap:7%;align-items:center;padding:12px 0 18px;min-height:clamp(350px,50vh,480px)}
+#branches{display:flex;flex-direction:column;gap:clamp(24px,2.45vw,40px);min-width:0}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lines path{stroke:var(--wire);fill:none;stroke-width:1.25;stroke-linecap:round}
+#lines .active{stroke:var(--green);stroke-width:2}
+.root,.knot,.tips,.leaf{position:relative;min-width:0}
+.root{padding:20px 0;color:var(--ink);}
+.subline,#stats{color:var(--green);font-size:14px;flex-wrap:wrap;gap:6px 12px}
+.subline span+span:not(:empty){padding-left:12px;border-left:1px solid var(--line);line-height:1}
+.root h1{margin:9px 0 16px;padding:0 6px 17px 0;border-bottom:2px solid var(--green);font:700 clamp(31px,3vw,44px)/1.3 var(--serif);text-wrap:balance}
+.root p{font-size:17px;line-height:1.8;color:var(--soft);max-width:32em;text-wrap:pretty}
+#stats{margin-top:20px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.branch{display:grid;grid-template-columns:minmax(0,47fr) minmax(0,45fr);gap:8%;align-items:center}
+.knot{padding:0 4px 0 12px}
+.knot p{font-size:clamp(16px,1.32vw,17px);line-height:1.7;color:var(--soft);margin:3px 0 0;text-wrap:pretty}
+.knot h2{font:700 clamp(20px,1.8vw,25px)/1.42 var(--serif)}
+.knot button{display:flex;width:100%;align-items:center;gap:10px;position:relative;border-radius:2px}
+.index{font:500 15px/1 var(--mono);color:var(--green);letter-spacing:.02em;white-space:nowrap;flex:none}
+.knot button>span:nth-child(2){text-wrap:balance}
+.expander{border:solid var(--green);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:7px;height:7px;flex:none;margin:-4px 5px 0 0}
+.knot button[aria-expanded=false] .expander{transform:rotate(-45deg);margin-top:0}
+.knot button:before,.leaf summary:before,.topic:before{position:absolute;content:"";border-radius:50%;background:var(--canvas);border:1.5px solid var(--green)}
+.knot button:before{width:7px;height:7px;left:-17px;background:var(--green)}
+.tips{display:flex;flex-direction:column;gap:0}
+.leaf+.leaf{border-top:1px solid var(--line)}
+.leaf summary,.topic{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.56;padding:10px 7px 10px 15px;min-height:48px;font-size:clamp(16px,1.4vw,17px);color:var(--ink);list-style:none;position:relative}
+.leaf summary::-webkit-details-marker{display:none}
+.leaf summary:before,.topic:before{width:6px;height:6px;left:-4.5px}
+details[open]{background:var(--paper)}
+details[open] summary,.branch:has(details[open]) h2{color:var(--green)}
+details[open] summary{font-weight:700}
+details[open] summary:before{background:var(--green)}
+.count{font-size:14px;color:var(--muted);font-weight:400;white-space:nowrap}
+.count:after{content:"";display:inline-block;width:6px;height:6px;margin:0 3px 3px 14px;transform:rotate(45deg);border-right:1.5px solid var(--green);border-bottom:1.5px solid var(--green)}
+details[open] .count:after{transform:rotate(225deg);margin-bottom:0}
+.numbers{padding:0 14px 12px 15px}
+.explain{font-size:16px;line-height:1.7;color:var(--soft);text-wrap:pretty}
+.explain:has(+.row){padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.row{display:flex;gap:14px;margin:4px 0;color:var(--ink);font:16px/1.6 var(--mono)}
+.row b{color:var(--green);white-space:nowrap;font:600 14px/1.8 "Microsoft YaHei UI","PingFang SC",sans-serif}
+.copy{color:var(--green);font-size:14px;font-weight:600;padding:6px 12px;border-radius:2px;margin-top:8px;border:1px solid var(--green)}
+.branch:has(.leaf[open]) .knot{align-self:start}
+textarea{display:block;background:var(--paper);width:100%;border:1px solid var(--line);padding:8px;margin-top:10px;font-size:16px}
+.self{border-top:1px solid var(--line);padding:19px 0 30px;margin-top:clamp(18px,2vw,36px);gap:12px 24px;align-items:baseline}
+.self b{color:var(--green);flex:none}
+.self p{color:var(--soft)}
+#status{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:92%;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:2px;font-size:15px;z-index:3}
+#status:empty{display:none}
+@media(min-width:961px){
+ .root h1.long{font-size:clamp(24px,2.42vw,35px)}
+ .root{margin:0}
+ .intro{display:flex;flex-direction:column;align-self:stretch;justify-content:center}
+ .intro:before,.intro:after{content:"";flex:1}
+ .intro:before{max-height:195px}
+ #chart.compact{grid-template-columns:minmax(0,30fr) minmax(0,60fr);gap:10%;max-width:1040px;margin-inline:auto}
+ .compact .branch{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:960px){
+ #chart{grid-template-columns:minmax(0,1fr);gap:22px;padding:0;min-height:0}
+ .root{padding:0;margin:0}
+ .root h1{font-size:30px;margin:4px 0 8px;padding:0;border:none}
+ .root p{font-size:16px;max-width:48em}
+ #stats{margin:10px 0 0}
+ #branches{padding-left:32px;gap:20px}
+ .brand span{display:none}
+ .branch:has(.tips[hidden]){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+ main,header{width:calc(100% - 32px)}
+ header{flex-direction:column;align-items:stretch;gap:12px;padding:18px 0 10px}
+ .brand b{font-size:21px}
+ .brand span{display:inline;font-size:13px}
+ .brand svg{width:26px;height:26px}
+ .nav select{flex:1;max-width:none;width:0;font-size:16px}
+ .controls{margin:5px 0 12px;gap:0;flex-wrap:wrap}
+ .controls p{display:none}
+ .actions{gap:0;width:100%;justify-content:space-between}
+ .actions button,.actions button:last-child{padding:4px 5px}
+ #branches{padding-left:20px}
+ .branch{grid-template-columns:minmax(0,1fr);gap:10px}
+ .tips{padding-left:29px}
+ .knot{padding-right:0}
+ .knot h2{font-size:20px}
+ .leaf summary,.topic{padding:10px 3px 10px 12px;gap:6px}
+ .count:after{margin-left:9px}
+ .numbers{padding:0 10px 12px 12px}
+ .self{display:block;margin-top:24px}
+ .self p{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6Q10 4 16 9Q22 4 29 6V26Q22 24 16 29Q10 24 3 26ZM16 9V29M7 12 12 13M7 17 12 18M20 13 25 12M20 18 25 17"/></svg>
+    <b>Exam Killer</b><span>章节思维导图</span>
+  </div>
+  <div class="nav">
+    <button type="button" id="prev" aria-label="上一章">‹</button>
+    <select id="chapters" aria-label="选择章节"></select>
+    <button type="button" id="next" aria-label="下一章">›</button>
+  </div>
+</header>
+<main>
+  <div class="controls">
+    <p id="help"></p>
+    <div class="actions"><button id="brief" aria-pressed="false">只看思路</button><button id="all">展开全部题号</button><button id="reset">还原本章</button></div>
+  </div>
+  <section id="chart" aria-label="章节、问题和考点">
+    <svg id="lines" aria-hidden="true"></svg>
+    <div class="intro"><div class="root">
+      <div class="subline"><span id="course"></span><span id="num"></span></div>
+      <h1 id="title"></h1><p id="lead"></p><div id="stats"></div>
+    </div></div>
+    <div id="branches"></div>
+  </section>
+  <div class="self"><b>合上题册想一想</b><p id="check"></p></div>
+</main>
+<div id="status" role="status"></div>
+<noscript>请在浏览器启用 JavaScript 后查看思维导图。</noscript>
+<script type="application/json" id="map-data">{"course":"大学物理","source":"样例","version":"bd00fe646fd72151","chapters":[{"title":"第13章 电磁感应","summary":"把磁铁插进线圈再拔出来，电流表的指针会往相反方向偏。电动势大小看磁通量变得多快，电流方向用楞次定律判断。","test":"线圈里的磁通量刚好变到零时，感应电动势也一定为零吗？","groups":[{"question":"换成导体自己动呢？","note":"导体在磁场里运动，里面的电荷可能被推向一端。先判断哪端积累正电荷，再算两端的电势差。","topics":[{"name":"平动导体的动生电动势","ids":{"B":[32,33,34]},"explain":"直杆平移时，各点速度相同。先用右手判断正电荷受力方向，再看这个力沿杆有多大分量。"},{"name":"转动导体的动生电动势","ids":{"B":[35]},"explain":"一端固定的金属杆绕轴转动，外端跑得比内端快。把杆分成小段，分别算每段的贡献再相加。"}]}]},{"title":"第15章 振动","summary":"弹簧上的小球来回经过同一个位置，一次往左，一次往右。要知道下一刻它在哪，还得知道它此刻往哪走。","test":"小球经过平衡位置时，速度和加速度分别有多大？","groups":[{"question":"多久回来，开始时在哪？","note":"来回一趟用的时间叫周期。初相记录从这一趟的哪个时刻开始计时，要结合位置和运动方向来定。","topics":[{"name":"弹簧与振动周期","ids":{"A":[72,73]},"explain":"同一根弹簧挂更重的物体，来回一次要更久。物体不变，换更硬的弹簧，来回一次就更快。"},{"name":"振动曲线与周期","ids":{"A":[68]},"explain":"在位移随时间变化的图上，找相邻两个波峰。横坐标之差就是周期。只看两次经过零点，可能少算半个周期。"}]},{"question":"两个振动合起来会更强吗？","note":"同方向、同频率的两个振动，同时向右走和一个向左一个向右走，合起来的效果不同。关键看它们差多少相位。","topics":[{"name":"相位差与时间间隔","ids":{"A":[69,70,71]},"explain":"同频振动错开四分之一个周期，就相差四分之一圈，也就是 90°。谁先到波峰，谁的相位就超前。"}]}]},{"title":"第16章 波动","summary":"抖一下绳子，波峰向右跑，绳上的红点却在上下动。先看清你跟踪的是波峰，还是那一个红点。","test":"一列波向右传，红点所在的那段绳子向右上方倾斜，下一瞬间红点往哪动？","groups":[{"question":"远处的点什么时候开始动？","note":"波从左向右传，右边的点会晚一点重复左边的动作。两点距离除以波速，就是晚了多久。","topics":[{"name":"波的传播相位差","ids":{"C":[173]},"explain":"沿传播方向相距半个波长的两点，振动相差半个周期。一个在最高处时，另一个就在最低处。"},{"name":"由参考点写行波方程","ids":{"C":[174]},"explain":"知道左端怎么振动，要写出右侧某点现在的位置，就把左端的振动时间往回拨一段。拨多少取决于波传过来的时间。"}]},{"question":"两列波相遇会怎样？","note":"波峰碰波峰，位移相加。波峰碰波谷，位移相抵。若有些点始终不动，就要留意驻波。","topics":[{"name":"驻波与波节","ids":{"B":[168,169,170,171]},"explain":"两列等幅同频的波相向传播，可以形成驻波。始终不动的点叫波节，相邻两个波节隔半个波长。"}]},{"question":"车开过时，笛声为什么变调？","note":"车靠近时，前后两个波峰到达你耳朵的间隔变短，听起来更尖。远离时正好相反。","topics":[{"name":"多普勒效应","ids":{"B":[172]},"explain":"声源移动会改变前后波峰的间距，听者移动会改变迎面遇到波峰的快慢。先画出两者相对空气的运动方向。"}]}]},{"title":"第17章 光的干涉","summary":"同一束光分两路再相遇，有些地方更亮，有些地方却暗了。判断明暗，要算它们相遇时相差多少相位。","test":"两束光走过的几何路程一样长，为什么相遇时仍可能相互抵消？","groups":[{"question":"肥皂膜为什么有彩色条纹？","note":"一束光在膜的上表面反射，另一束进入膜后再返回。膜厚不同，两束光相遇时加强的颜色也不同。","topics":[{"name":"薄膜干涉与半波损失","ids":{"C":[245,246]},"explain":"正入射时，光从低折射率一侧射向高折射率一侧，反射会多出半个周期的相位变化。要比较两次反射，看有没有抵消。"}]},{"question":"怎么用条纹量出微小距离？","note":"把每一条亮纹或暗纹当成一个固定光程差的标记。数清同类条纹移动了几条，就能反推光程改了多少。","topics":[{"name":"牛顿环的移动","ids":{"B":[243]},"explain":"把透镜轻轻抬高，原来那一圈的空气膜变厚。要找回原来的厚度，同一级圆环就得向中心缩。"},{"name":"迈克耳孙干涉仪","ids":{"B":[244]},"explain":"移动一面镜子，光去和回都多走一段。所以镜子移动半个波长，往返光程就改变一个波长。"}]}]}],"start":0}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('map-data').textContent);
+const chart=$('chart'), choices=$('chapters');
+const seq=n=>String(n).padStart(3,'0');
+const el=(tag,cls,text)=>{
+  const element=document.createElement(tag);
+  if(cls)element.className=cls;
+  if(text)element.textContent=text;
+  return element;
+};
+let current=data.start, timer, frame;
+function requested(){
+  const m=location.hash.match(/^#ch-([0-9]{1,3})$/);
+  if(!m)return data.start;
+  const i=data.chapters.findIndex(ch=>ch.title.startsWith('第'+Number(m[1])+'章 '));
+  return i<0?data.start:i;
+}
+function navigate(n){
+  const ch=data.chapters[n];
+  if(!ch)return;
+  const m=ch.title.match(/^第([0-9]+)章 /);
+  if(m&&location.hash!=='#ch-'+m[1])location.hash='ch-'+m[1];
+  show(n);
+}
+function redraw() {
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(draw);
+}
+function draw(){
+  const bounds=chart.getBoundingClientRect();
+  function box(element){
+    const r=element.getBoundingClientRect();
+    return {x:r.left-bounds.left,y:r.top-bounds.top,right:r.right-bounds.left,
+            bottom:r.bottom-bounds.top,cy:r.top+r.height*.5-bounds.top};
+  }
+  const paths=document.createDocumentFragment();
+  const stacked=matchMedia('(max-width:960px)').matches;
+  const narrow=matchMedia('(max-width:720px)').matches;
+  function link(x,y,end,stack,active){
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    const ex=end.x, ey=end.cy, mid=stack?x:(x+ex)/2;
+    const dir=ey>y?1:-1, r=Math.min(10,(ex-mid)*.75,Math.abs(ey-y)/2);
+    const start=stack?'M'+x+' '+y:'M'+x+' '+y+' H'+(mid-r)+' Q'+mid+' '+y+' '+mid+' '+(y+dir*r);
+    path.setAttribute('d',start+' V'+(ey-dir*r)+' Q'+mid+' '+ey+' '+(mid+r)+' '+ey+' H'+ex);
+    if(active)path.classList.add('active');
+    paths.append(path);
+  }
+  const root=box($('title')), intro=box(chart.querySelector('.root'));
+  for(const b of chart.querySelectorAll('.branch')){
+    const node=box(b.querySelector('.knot')), heading=box(b.querySelector('button'));
+    link(stacked?node.x-(narrow?16:22):root.right,stacked?intro.bottom+6:root.bottom-1,
+         {x:node.x,cy:heading.cy},stacked,!!b.querySelector('details[open]')&&!b.querySelector('.tips').hidden);
+    if(!b.querySelector('.tips').hidden){
+      for(const t of b.querySelectorAll('.leaf>summary,.topic')){
+        link(narrow?node.x+12:node.right+8,narrow?node.bottom+4:node.cy,box(t),narrow,t.parentElement.open);
+      }
+    }
+  }
+  $('lines').replaceChildren(paths);
+}
+function say(text){
+  clearTimeout(timer);$('status').textContent=text;
+  if(text)timer=setTimeout(()=>say(''),3300);
+}
+async function copy(button,chapter,topic,ids){
+  const book=data.source==='样例'?'随附的样例题库':'我自己的题册';
+  const version=data.source==='样例'?'':'（版本 '+data.version+'）';
+  const request='$exam-killer 用'+book+'带我练《'+data.course+'》'+version+'的'+chapter.title+
+    '「'+topic.name+'」，按书序练 '+ids.join('、')+' 题。一次一道，等我作答后再讲。';
+  try{
+    await navigator.clipboard.writeText(request);
+    say('已复制练习请求，粘贴到 Codex 就能开始。');
+  }catch{
+    if(!button.isConnected)return;
+    let area=button.parentElement.querySelector('textarea');
+    if(!area){
+      area=el('textarea');area.readOnly=true;area.rows=4;
+      area.setAttribute('aria-label','手动复制练习请求');button.after(area);
+    }
+    area.value=request;area.focus();area.select();
+    say('已选中练习请求，可以手动复制。');redraw();
+  }
+}
+function leaf(chapter,topic){
+  const ids=Object.values(topic.ids).flat();
+  if(!ids.length&&!topic.explain){
+    const div=el('div','leaf');div.append(el('div','topic',topic.name));return div;
+  }
+  const node=el('details','leaf');
+  const label=el('summary');label.append(el('span','',topic.name),el('span','count',ids.length?ids.length+' 题':'解释'));
+  const list=el('div','numbers');
+  if(topic.explain)list.append(el('p','explain',topic.explain));
+  for(const [tier,caption] of [['A','基础'],['B','变式'],['C','综合']]){
+    if(!topic.ids[tier])continue;
+    const row=el('div','row');
+    row.append(el('b','',tier+' '+caption),el('span','ids',topic.ids[tier].map(seq).join('、')));
+    list.append(row);
+  }
+  if(ids.length){
+    const button=el('button','copy','复制这组练习');
+    button.setAttribute('aria-label','复制「'+topic.name+'」的练习请求');
+    button.onclick=()=>copy(button,chapter,topic,ids.map(seq));list.append(button);
+  }
+  node.append(label,list);
+  node.ontoggle=()=>{refresh();redraw()};
+  return node;
+}
+function refresh(){
+  const entries=Array.from(chart.querySelectorAll('details'));
+  $('all').hidden=!entries.length;
+  const compact=Array.from(chart.querySelectorAll('.tips')).every(x=>x.hidden);
+  chart.classList.toggle('compact',compact);
+  $('brief').setAttribute('aria-pressed',String(compact));
+  $('brief').textContent=compact?'显示考点':'只看思路';
+  $('help').textContent=compact?'点开一个问题，查看相关考点。':$('help').dataset.normal;
+  const verb=entries.some(x=>x.querySelector('.ids'))?'题号':'解释';
+  const open=entries.every(x=>x.open&&!x.closest('.tips').hidden);
+  $('all').setAttribute('aria-pressed',String(open));
+  $('all').textContent=(open?'收起全部':'展开全部')+verb;
+}
+function toggle(section,expanded){
+  section.querySelector('button').setAttribute('aria-expanded',String(expanded));
+  section.querySelector('.tips').hidden=!expanded;
+  section.querySelector('.knot p').hidden=!section.querySelector('.knot p').textContent;
+}
+function show(n){
+  if(n<0||n>=data.chapters.length)return;
+  current=n;
+  const ch=data.chapters[n], topics=ch.groups.flatMap(x=>x.topics);
+  const ids=topics.flatMap(x=>Object.values(x.ids).flat());
+  const match=ch.title.match(/^(第\s*\d+\s*章)\s*(.+)$/);
+  document.title=data.course+' · '+ch.title+' · 章节思维导图 | Exam Killer';
+  choices.selectedIndex=n;
+  $('prev').disabled=n===0;$('next').disabled=n===data.chapters.length-1;
+  $('course').textContent=data.course;
+  $('num').textContent=match?match[1]:'';
+  $('title').textContent=match?match[2]:ch.title;
+  $('title').classList.toggle('long',$('title').textContent.length>6);
+  $('lead').textContent=ch.summary;$('lead').hidden=!ch.summary;
+  $('stats').textContent=topics.length+' 个考点'+(ids.length?'　·　'+ids.length+' 道题':'')+(data.source==='样例'?'　·　样例':'');
+  const explained=topics.some(x=>x.explain);
+  $('help').dataset.normal=ids.length?(explained?'点开考点，看解释和分层题号。':'点开考点，查看分层题号。'):
+    (explained?'点开考点，看它是什么意思。':'点问题收起分支，试着复述要点。');
+  $('check').textContent=ch.test;$('check').parentElement.hidden=!ch.test;
+  $('branches').replaceChildren();say('');
+  for(const [i,g] of ch.groups.entries()){
+    const section=el('div','branch'), knot=el('div','knot'), h=el('h2'), btn=el('button');
+    const index=el('span','index',String(i+1).padStart(2,'0')), icon=el('span','expander');
+    index.setAttribute('aria-hidden','true');icon.setAttribute('aria-hidden','true');
+    btn.append(index,el('span','',g.question),icon);
+    const tips=el('div','tips');tips.id='group-'+i;
+    btn.setAttribute('aria-controls',tips.id);
+    for(const topic of g.topics)tips.append(leaf(ch,topic));
+    btn.onclick=()=>{toggle(section,tips.hidden);refresh();redraw()};
+    h.append(btn);knot.append(h,el('p','',g.note));
+    section.append(knot,tips);toggle(section,true);$('branches').append(section);
+  }
+  refresh();redraw();
+}
+for(const [i,ch] of data.chapters.entries())choices.add(new Option(ch.title,String(i)));
+choices.parentElement.hidden=data.chapters.length===1;
+choices.onchange=()=>navigate(choices.selectedIndex);
+$('prev').onclick=()=>navigate(current-1);
+$('next').onclick=()=>navigate(current+1);
+$('reset').onclick=()=>show(current);
+$('brief').onclick=()=>{
+  const expand=chart.classList.contains('compact');
+  for(const b of chart.querySelectorAll('.branch'))toggle(b,expand);
+  refresh();redraw();
+};
+$('all').onclick=()=>{
+  const expand=$('all').getAttribute('aria-pressed')!=='true';
+  for(const b of chart.querySelectorAll('.branch'))toggle(b,true);
+  for(const d of chart.querySelectorAll('details'))d.open=expand;
+  refresh();redraw();
+};
+new ResizeObserver(redraw).observe(chart);
+window.addEventListener('resize',redraw);
+window.addEventListener('hashchange',()=>{if(requested()!==current)show(requested())});
+show(requested());
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+name: 反馈使用问题或错题
+description: 安装、编题、讲题、打印、二刷时遇到问题，或发现题目和答案有误
+title: "[问题] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你做了什么，遇到了什么问题？
+      description: 具体到某道题时请写科目和题号。截图或报错请隐去个人信息，不必上传整份资料。
+      placeholder: 在哪一步、用了什么操作、看到了什么结果？你原本期望看到什么？
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 版本和使用环境（选填）
+      placeholder: 例如 v1.2.0，Windows，Codex 桌面版

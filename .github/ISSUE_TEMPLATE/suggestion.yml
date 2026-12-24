@@ -1,0 +1,17 @@
+name: 提个改进建议
+description: 哪一步最费时间，怎样改更好用？
+title: "[建议] "
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你希望 Exam Killer 怎么改？
+      description: 一两句话就好。可以讲讲你的复习场景，以及希望省掉哪一步。
+      placeholder: 我在纸上圈了十道题。想让二刷清单按习题册页码排好，减少翻页。
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 还有什么例子可以参考？（选填）
+      description: 公开记录里请隐去姓名、学号和私人资料。

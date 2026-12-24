@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f7f1">
+  <meta name="description" content="复变函数全册与三科节选，可按章节和难度筛选，带提示、答案与解析。">
+  <title>试做样例 · Exam Killer</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="practice.css">
+  <script defer src="chapters.js"></script>
+  <script defer src="lessons.js"></script>
+  <script defer src="practice.js"></script>
+</head>
+<body>
+<a class="jump" href="#exercise">跳到题目</a>
+<header class="mast frame">
+  <a class="brand" href="index.html" aria-label="返回首页"><img src="assets/mark.svg" width="34" height="34" alt="">Exam Killer</a>
+  <a class="line-link" href="index.html#samples">全部样例与下载</a>
+</header>
+<main class="reader frame">
+  <aside class="filters" aria-label="筛选题目">
+    <h1>样例试做</h1>
+    <div class="filter-grid">
+      <label>课程<select id="course"><option value="or">运筹学</option><option value="ph">大学物理</option><option value="ds">数据结构与算法</option><option value="cx">复变函数与积分变换</option></select></label>
+      <label>章节<select id="chapter"><option value="">全部章节</option></select></label>
+      <label>层次<select id="tier"><option value="">全部层次</option><option value="A">A 基础必做</option><option value="B">B 巩固变式</option><option value="C">C 综合提高</option></select></label>
+      <form id="find" novalidate><label for="number">跳到原题号</label><div><input id="number" inputmode="numeric" maxlength="6" placeholder="如 017"><button type="submit">跳转</button></div></form>
+    </div>
+    <p id="invalid" role="alert"></p>
+    <div class="review-list">
+      <label><input type="checkbox" id="only">只看圈题 <span id="count"></span></label>
+      <button type="button" id="copy-list">复制二刷题号</button>
+    </div>
+    <p class="help" id="record">圈题只记在本浏览器。跳转到原题号会清除筛选。</p>
+    <p id="copy-status" role="status"></p>
+  </aside>
+  <section id="exercise" tabindex="-1" aria-label="试做">
+    <p id="progress" role="status">正在读取题目…</p>
+    <div id="empty" hidden><h2>没有符合条件的题</h2><p id="reason"></p><button id="reset" class="solid" type="button">查看本课全部题</button></div>
+    <div id="error" hidden><h2>题目暂时没加载出来</h2><p>请检查网络后重试。也可以直接查看 PDF。</p><button type="button" id="retry" class="solid">重新加载</button><a id="fallback" class="line-link" href="index.html#samples">查看习题册</a></div>
+    <article id="panel" hidden>
+      <div class="q-title">
+        <h2 id="qid"></h2>
+        <button id="mark" type="button" aria-pressed="false">圈出这题</button>
+      </div>
+      <p id="meta"></p>
+      <details id="overview" hidden>
+        <summary>本章脉络</summary>
+        <p id="thread"></p>
+      </details>
+      <div id="question" class="content"></div>
+      <div class="reveal">
+        <button id="hint" aria-controls="clue" aria-expanded="false" type="button">给点提示</button>
+        <button id="show" class="solid" aria-controls="solution" aria-expanded="false" type="button">看答案与解析</button>
+      </div>
+      <div id="clue" hidden>
+        <p id="step"></p>
+        <p id="catch-up">需要补课？ <a id="lesson" target="_blank" rel="noopener noreferrer"></a> <span id="teacher"></span></p>
+      </div>
+      <section id="solution" hidden>
+        <h3>答案</h3><div id="answer" class="content"></div>
+        <h3>解析</h3><div id="why" class="content"></div>
+        <div id="self-check" hidden><h3>本章自测</h3><p id="recall"></p></div>
+      </section>
+      <div class="pdf-links"><a id="paper">习题册</a><a id="key">答案册</a><button id="copy-coach" type="button">复制给 Codex</button></div>
+      <p id="coach-status" role="status"></p>
+      <div class="pager"><button id="previous" type="button">上一题</button><span id="cursor"></span><button id="next" type="button" aria-keyshortcuts="1 ArrowRight">下一题</button></div>
+      <p class="keys">按 <kbd>1</kbd> 或 <kbd>→</kbd> 继续，按 <kbd>←</kbd> 回看上一题</p>
+    </article>
+  </section>
+</main>
+<noscript>试做需要开启 JavaScript，也可直接<a href="index.html#samples">下载公开题册</a>。</noscript>
+</body></html>

@@ -1,0 +1,9 @@
+interface:
+  display_name: "Exam Killer · 考试终结者"
+  short_description: "高效考试速通方案，按范围编题，逐章精讲，圈出薄弱点再练一遍"
+  icon_small: "./assets/mark.svg"
+  icon_large: "./assets/mark.svg"
+  brand_color: "#105441"
+  default_prompt: "用 $exam-killer 帮我准备考试。按我手头的资料编题库，已有题册就直接按章带我刷题。缺什么关键材料一次告诉我。"
+policy:
+  allow_implicit_invocation: true

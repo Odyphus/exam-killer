@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+node_modules/
+.env
+.env.*
+/生成结果/
+/项目/
+/dist/
+/screenshots/
+/.artifacts/

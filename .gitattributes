@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.webp binary
+*.ttf binary
+*.woff2 binary
+*.xlsx binary
+*.zip binary
+skills/exam-killer/assets/公开样例/** -text
+skills/exam-killer/scripts/tests/fixture/** -text
+skills/exam-killer/scripts/engine/vendor/** -text
+docs/samples/** -text

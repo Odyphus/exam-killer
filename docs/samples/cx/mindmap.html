@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>章节思维导图 · Exam Killer</title>
+<style>
+:root{
+ color-scheme:only light;
+ --canvas:#f1eee4;--paper:#faf8f1;--ink:#191b18;--soft:#3f433e;--muted:#61645e;
+ --line:#c8c6bb;--wire:#83988c;--green:#28594e;--tint:#dce7e1;
+ --serif:"Iowan Old Style","Noto Serif SC","Songti SC","STZhongsong","SimSun",serif;
+ --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.65 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;overflow-wrap:anywhere}
+main,header{width:min(1380px,92%);margin:auto}
+h1,p,h2{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{background:none;border:0;padding:0;text-align:left;min-height:44px}
+button:disabled{opacity:.36;cursor:default}
+button:not(:disabled):hover,summary:hover{color:var(--green);background:var(--tint)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+[hidden]{display:none!important}
+header,.brand,.nav,.controls,.actions,.self,.subline{display:flex;align-items:center;gap:12px}
+header,.controls{justify-content:space-between}
+header{min-height:74px;border-bottom:1px solid var(--ink);padding:12px 0}
+.brand{color:var(--green);gap:10px;line-height:1.1;flex:none}
+.brand svg{width:29px;height:29px}
+.brand b{font:700 23px/1 Georgia,serif;color:var(--ink);letter-spacing:-.03em}
+.brand span{color:var(--soft);font-size:14px;padding-left:14px;border-left:1px solid var(--line);margin-left:4px}
+.nav{gap:2px;min-width:0}
+.nav select,.nav button,.actions button{border-radius:2px;min-height:44px;font-size:14px;color:var(--ink)}
+.nav select{border:1px solid var(--line);background:var(--paper);padding:6px 10px;max-width:380px;min-width:0}
+.nav button{width:44px;flex:none;text-align:center;font:26px Georgia,serif}
+.controls{margin:12px 0 18px}
+.controls p{color:var(--muted);font-size:14px}
+.actions{gap:4px;flex:none}
+.actions button{color:var(--green);padding:4px 13px;font-weight:600}
+.actions button:last-child{padding-right:8px}
+.actions button[aria-pressed=true]{background:var(--tint)}
+#chart{display:grid;position:relative;grid-template-columns:minmax(0,23fr) minmax(0,70fr);gap:7%;align-items:center;padding:12px 0 18px;min-height:clamp(350px,50vh,480px)}
+#branches{display:flex;flex-direction:column;gap:clamp(24px,2.45vw,40px);min-width:0}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lines path{stroke:var(--wire);fill:none;stroke-width:1.25;stroke-linecap:round}
+#lines .active{stroke:var(--green);stroke-width:2}
+.root,.knot,.tips,.leaf{position:relative;min-width:0}
+.root{padding:20px 0;color:var(--ink);}
+.subline,#stats{color:var(--green);font-size:14px;flex-wrap:wrap;gap:6px 12px}
+.subline span+span:not(:empty){padding-left:12px;border-left:1px solid var(--line);line-height:1}
+.root h1{margin:9px 0 16px;padding:0 6px 17px 0;border-bottom:2px solid var(--green);font:700 clamp(31px,3vw,44px)/1.3 var(--serif);text-wrap:balance}
+.root p{font-size:17px;line-height:1.8;color:var(--soft);max-width:32em;text-wrap:pretty}
+#stats{margin-top:20px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.branch{display:grid;grid-template-columns:minmax(0,47fr) minmax(0,45fr);gap:8%;align-items:center}
+.knot{padding:0 4px 0 12px}
+.knot p{font-size:clamp(16px,1.32vw,17px);line-height:1.7;color:var(--soft);margin:3px 0 0;text-wrap:pretty}
+.knot h2{font:700 clamp(20px,1.8vw,25px)/1.42 var(--serif)}
+.knot button{display:flex;width:100%;align-items:center;gap:10px;position:relative;border-radius:2px}
+.index{font:500 15px/1 var(--mono);color:var(--green);letter-spacing:.02em;white-space:nowrap;flex:none}
+.knot button>span:nth-child(2){text-wrap:balance}
+.expander{border:solid var(--green);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:7px;height:7px;flex:none;margin:-4px 5px 0 0}
+.knot button[aria-expanded=false] .expander{transform:rotate(-45deg);margin-top:0}
+.knot button:before,.leaf summary:before,.topic:before{position:absolute;content:"";border-radius:50%;background:var(--canvas);border:1.5px solid var(--green)}
+.knot button:before{width:7px;height:7px;left:-17px;background:var(--green)}
+.tips{display:flex;flex-direction:column;gap:0}
+.leaf+.leaf{border-top:1px solid var(--line)}
+.leaf summary,.topic{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.56;padding:10px 7px 10px 15px;min-height:48px;font-size:clamp(16px,1.4vw,17px);color:var(--ink);list-style:none;position:relative}
+.leaf summary::-webkit-details-marker{display:none}
+.leaf summary:before,.topic:before{width:6px;height:6px;left:-4.5px}
+details[open]{background:var(--paper)}
+details[open] summary,.branch:has(details[open]) h2{color:var(--green)}
+details[open] summary{font-weight:700}
+details[open] summary:before{background:var(--green)}
+.count{font-size:14px;color:var(--muted);font-weight:400;white-space:nowrap}
+.count:after{content:"";display:inline-block;width:6px;height:6px;margin:0 3px 3px 14px;transform:rotate(45deg);border-right:1.5px solid var(--green);border-bottom:1.5px solid var(--green)}
+details[open] .count:after{transform:rotate(225deg);margin-bottom:0}
+.numbers{padding:0 14px 12px 15px}
+.explain{font-size:16px;line-height:1.7;color:var(--soft);text-wrap:pretty}
+.explain:has(+.row){padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.row{display:flex;gap:14px;margin:4px 0;color:var(--ink);font:16px/1.6 var(--mono)}
+.row b{color:var(--green);white-space:nowrap;font:600 14px/1.8 "Microsoft YaHei UI","PingFang SC",sans-serif}
+.copy{color:var(--green);font-size:14px;font-weight:600;padding:6px 12px;border-radius:2px;margin-top:8px;border:1px solid var(--green)}
+.branch:has(.leaf[open]) .knot{align-self:start}
+textarea{display:block;background:var(--paper);width:100%;border:1px solid var(--line);padding:8px;margin-top:10px;font-size:16px}
+.self{border-top:1px solid var(--line);padding:19px 0 30px;margin-top:clamp(18px,2vw,36px);gap:12px 24px;align-items:baseline}
+.self b{color:var(--green);flex:none}
+.self p{color:var(--soft)}
+#status{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:92%;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:2px;font-size:15px;z-index:3}
+#status:empty{display:none}
+@media(min-width:961px){
+ .root h1.long{font-size:clamp(24px,2.42vw,35px)}
+ .root{margin:0}
+ .intro{display:flex;flex-direction:column;align-self:stretch;justify-content:center}
+ .intro:before,.intro:after{content:"";flex:1}
+ .intro:before{max-height:195px}
+ #chart.compact{grid-template-columns:minmax(0,30fr) minmax(0,60fr);gap:10%;max-width:1040px;margin-inline:auto}
+ .compact .branch{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:960px){
+ #chart{grid-template-columns:minmax(0,1fr);gap:22px;padding:0;min-height:0}
+ .root{padding:0;margin:0}
+ .root h1{font-size:30px;margin:4px 0 8px;padding:0;border:none}
+ .root p{font-size:16px;max-width:48em}
+ #stats{margin:10px 0 0}
+ #branches{padding-left:32px;gap:20px}
+ .brand span{display:none}
+ .branch:has(.tips[hidden]){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+ main,header{width:calc(100% - 32px)}
+ header{flex-direction:column;align-items:stretch;gap:12px;padding:18px 0 10px}
+ .brand b{font-size:21px}
+ .brand span{display:inline;font-size:13px}
+ .brand svg{width:26px;height:26px}
+ .nav select{flex:1;max-width:none;width:0;font-size:16px}
+ .controls{margin:5px 0 12px;gap:0;flex-wrap:wrap}
+ .controls p{display:none}
+ .actions{gap:0;width:100%;justify-content:space-between}
+ .actions button,.actions button:last-child{padding:4px 5px}
+ #branches{padding-left:20px}
+ .branch{grid-template-columns:minmax(0,1fr);gap:10px}
+ .tips{padding-left:29px}
+ .knot{padding-right:0}
+ .knot h2{font-size:20px}
+ .leaf summary,.topic{padding:10px 3px 10px 12px;gap:6px}
+ .count:after{margin-left:9px}
+ .numbers{padding:0 10px 12px 12px}
+ .self{display:block;margin-top:24px}
+ .self p{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6Q10 4 16 9Q22 4 29 6V26Q22 24 16 29Q10 24 3 26ZM16 9V29M7 12 12 13M7 17 12 18M20 13 25 12M20 18 25 17"/></svg>
+    <b>Exam Killer</b><span>章节思维导图</span>
+  </div>
+  <div class="nav">
+    <button type="button" id="prev" aria-label="上一章">‹</button>
+    <select id="chapters" aria-label="选择章节"></select>
+    <button type="button" id="next" aria-label="下一章">›</button>
+  </div>
+</header>
+<main>
+  <div class="controls">
+    <p id="help"></p>
+    <div class="actions"><button id="brief" aria-pressed="false">只看思路</button><button id="all">展开全部题号</button><button id="reset">还原本章</button></div>
+  </div>
+  <section id="chart" aria-label="章节、问题和考点">
+    <svg id="lines" aria-hidden="true"></svg>
+    <div class="intro"><div class="root">
+      <div class="subline"><span id="course"></span><span id="num"></span></div>
+      <h1 id="title"></h1><p id="lead"></p><div id="stats"></div>
+    </div></div>
+    <div id="branches"></div>
+  </section>
+  <div class="self"><b>合上题册想一想</b><p id="check"></p></div>
+</main>
+<div id="status" role="status"></div>
+<noscript>请在浏览器启用 JavaScript 后查看思维导图。</noscript>
+<script type="application/json" id="map-data">{"course":"复变函数与积分变换","source":"样例","version":"a87202a5f0e070e0","chapters":[{"title":"第1章 复数与复变函数","summary":"在复平面上，一个点既可以用横、纵坐标表示，也可以用距离和方向表示。加减时看坐标，乘除和开方时看距离与方向。","test":"两个非零复数的模相等，它们在图上有什么关系？能因此说这两个数相等吗？","groups":[{"question":"一个点，怎样用两套数表示？","note":"从原点到这个点有多远，叫模。正实轴转到这条射线要转多少角度，就是一个辐角。","topics":[{"name":"复数运算、模、辐角与大小","ids":{"A":[1,2,3,4,5,6,7,8,9,10],"B":[36,37,38]},"explain":"实部和虚部给出横、纵坐标。模表示距离，可以比较大小。复数本身没有像实数那样约定的自然大小顺序。"},{"name":"辐角、主值和三种表示","ids":{"A":[11,12,13,14,15],"B":[39,40,41],"C":[60]},"explain":"同一条射线多转一整圈，方向不变。题册取大于负 π 且不超过 π 的辐角为主值，原点没有辐角。"}]},{"question":"为什么开方会得出好几个点？","note":"相乘时，模相乘、辐角相加。倒过来开方时，要把不同的整圈都算进去，才不会漏掉方向。","topics":[{"name":"整数幂、单位根与幂恒等式","ids":{"A":[16,17,18,19,20],"B":[42],"C":[61]},"explain":"取整数次幂时，角度也要乘上这个整数。把 1 开 n 次方，得到的 n 个点均匀分布在单位圆上。"},{"name":"开方与复数方程","ids":{"A":[21,22,23],"B":[43,44,45],"C":[62]},"explain":"给非零复数开三次方，先把辐角分别加零圈、一圈、两圈，再各除以三。三个方向正好相隔 120°。"},{"name":"复数恒等式与三角形证明","ids":{"B":[46,47],"C":[63,64]},"explain":"两个复数相减可以表示一条有方向的边。想证明两条边等长就比较模，想证明转过某个角就看两者的商。"}]},{"question":"一个区域被搬到了哪里？","note":"先试几个容易算的点，再跟踪边界。若要确定区域落在哪一侧，还得看内部的点怎么变。","topics":[{"name":"点集、区域与曲线","ids":{"A":[24,25,26,27],"B":[48,49,50,51]},"explain":"先分清题目给出的是曲线、曲线围住的部分，还是连边界一起算。等号能否成立会影响边界取舍。"},{"name":"复变函数的表示与映射","ids":{"A":[28,29],"B":[52,53],"C":[65]},"explain":"乘以虚数单位 i，相当于绕原点逆时针转 90°。把这种简单变换拆开看，比较容易追踪点的去向。"},{"name":"圆周、区域与点的像","ids":{"A":[30,31],"B":[54,55]},"explain":"先把边界方程改写成新坐标的关系，再检查原区域里的点落在哪里。遇到分母为零的点要另外处理。"}]},{"question":"只试两条路径够吗？","note":"两条路径得出不同结果，极限一定不存在。只试两条恰好相同，还得说明从任何方向靠近都一样。","topics":[{"name":"极限与连续性","ids":{"A":[32,33,34,35],"B":[56,57,58,59],"C":[66]},"explain":"可以把点到目标的距离记作半径。若误差能被一个只和半径有关、又趋于零的量压住，就不用逐条路径去试。"}]}]},{"title":"第2章 解析函数","summary":"实数轴上可以从左右靠近一个点，复平面上却有无数条路。复导数要求沿任何路径算出的变化率都相同。","test":"一个函数在原点有复导数，能不能断定它在原点附近都解析？","groups":[{"question":"一点可导就能说解析吗？","note":"先把函数的增量除以自变量的增量，看这个比值是否有极限。说在一点解析，还要求它附近也处处可导。","topics":[{"name":"导数定义、可导点和解析域","ids":{"A":[67,68,69,70,71,72],"B":[100,101,102,103,104]},"explain":"只在一个点上算出导数，能说明的只是这一点可导。判断解析域时，还要找出完全由可导点组成的开区域。"},{"name":"复可导的条件与 C–R 反例","ids":{"A":[73,74,75,76],"B":[105,106,107],"C":[130]},"explain":"柯西–黎曼方程比较了两个坐标方向。仅在一点满足这两条等式还不够，其他路径上的差商仍可能给出不同结果。"}]},{"question":"知道实部，怎么找虚部？","note":"先把实部和虚部都当作两个实变量的函数。柯西–黎曼方程把它们的偏导数两两联系起来。","topics":[{"name":"用 C–R 方程判可导与核对导数式","ids":{"A":[77,78,79,80],"B":[108,109,110],"C":[131]},"explain":"先检查实部、虚部的偏导是否在附近连续，再核对两条柯西–黎曼方程。条件满足时，可以直接用偏导写出复导数。"},{"name":"由 C–R 方程构造函数与等值曲线","ids":{"A":[81],"C":[132,133]},"explain":"对一个变量积分后，别把剩下的量直接当常数。它还可能是另一个变量的函数，要用另一条方程定下来。"}]},{"question":"什么条件能推出常数？","note":"解析函数的实部和虚部不能随意变化。若条件迫使导数处处为零，函数在同一连通区域里就不再改变。","topics":[{"name":"解析函数为常数的条件","ids":{"A":[82,83],"B":[111,112],"C":[134]},"explain":"若实部在一个区域内固定，两个偏导都为零。柯西–黎曼方程又让虚部的两个偏导也为零，因此整个函数固定。"},{"name":"解析函数的约束与表示","ids":{"B":[113,114],"C":[135,136,137]},"explain":"先把已知的模、实部或虚部条件写成实变量的关系，再检查它和柯西–黎曼方程能否同时满足。"}]},{"question":"复对数为什么有多个值？","note":"复指数的虚部方向有周期，绕一圈可以回到同一个值。倒过来求对数时，就要说明选的是哪个分支。","topics":[{"name":"复指数与复对数","ids":{"A":[84,85,86,87,88,89,90],"B":[115,116]},"explain":"复指数的模由指数的实部决定，方向由虚部决定。给虚部多加一整圈，指数函数的值不变。"},{"name":"对数分支和复数幂","ids":{"A":[91,92],"B":[117,118,119,120,121],"C":[138]},"explain":"求复数幂常先取对数再乘指数。若没选定对数的分支，同一个底数和指数也可能得到不同的值。"},{"name":"复三角函数的恒等式和有界性","ids":{"A":[93,94,95,96,97],"B":[122,123,124,125,126,127]},"explain":"实数的正弦值不会超过 1，但把自变量换成纯虚数，用指数形式改写后，模就可能很大。"},{"name":"复三角函数的周期、零点与解析表示","ids":{"A":[98,99],"B":[128,129]},"explain":"把正弦和余弦写成复指数的和或差。找周期时看两个指数能否同时恢复原值，找零点时看它们怎样抵消。"}]}]},{"title":"第3章 复变函数的积分","summary":"从甲走到乙，沿两条路积分，答案会不会变？先看路上和两条路之间有没有函数失去解析性的点。","test":"为什么沿着单位圆走一圈，有些函数积分为零，有些函数却不为零？","groups":[{"question":"给了具体路线，从哪里算起？","note":"有原函数时，直接看两端的函数值。没有现成的原函数，就用一个实参数把路径上的点依次写出来。","topics":[{"name":"沿曲线计算复积分","ids":{"A":[139,140,141,142],"B":[171,172,173]},"explain":"把曲线上的复数写成时间的函数。把复微分也换成该函数的导数乘时间微分，最后只剩一个实变量要积。"},{"name":"原函数法、分部积分与对数分支","ids":{"A":[143,144,145,146],"B":[174,175,176]},"explain":"使用对数作原函数前，先确认沿整条路径能用同一支对数。若绕原点一圈，辐角可能已经多走了一整圈。"}]},{"question":"闭合曲线能缩成一点吗？","note":"在函数一直解析的区域内，可以连续改变积分路线。若缩圈时必须跨过奇点，就得把它单独圈出来。","topics":[{"name":"柯西积分定理与围道内部","ids":{"A":[147,148,149,150,151],"B":[177,178,179,180],"C":[204]},"explain":"简单闭曲线和内部都在解析区域里，沿这条曲线走一圈的积分才可直接用柯西积分定理判零。"},{"name":"闭路变形与绕点积分","ids":{"A":[152,153],"B":[181,182,183]},"explain":"把大圈改成几个小圈时，每个小圈包住一个内部奇点。要看清方向，也要数清绕了几圈。"}]},{"question":"能在一点取值代替积分吗？","note":"先找分母为零的点，判断它在圈内还是圈外。再看剩下的部分是否解析，分母的幂决定要不要再求导。","topics":[{"name":"柯西积分公式的适用条件","ids":{"A":[154,155,156,157],"B":[184],"C":[205]},"explain":"普通柯西积分公式要求分子在曲线上及内部解析，取值点在曲线内部。点落在路径上时不能照搬。"},{"name":"高阶柯西公式和含参积分","ids":{"A":[158,159,160],"B":[185,186],"C":[206]},"explain":"分母里对应因子的次数是三次，就要看分子的二阶导数，还要除以二的阶乘。"},{"name":"含参积分求导与解析函数的推论","ids":{"A":[161,162,163,164],"B":[187,188,189,190]},"explain":"先分清哪个字母是积分变量，哪个是参数。把求导移进积分号前，要核对允许这样做的条件。"},{"name":"围道积分等式与实积分证明","ids":{"B":[191,192],"C":[207]},"explain":"把复积分拆成实部与虚部。若能用闭合路径算出整个积分，就可以分别读出需要的实积分关系。"}]},{"question":"怎样补出函数的另一半？","note":"先检查给出的函数是不是调和函数，再用偏导关系补另一半。若区域里有洞，还要检查绕一圈能不能回到原值。","topics":[{"name":"已知实部构造共轭调和函数","ids":{"A":[165],"B":[193,194],"C":[208]},"explain":"已知实部时，用两条柯西–黎曼方程分别得到虚部的两个偏导。积分后再用另一式核对。"},{"name":"已知虚部、和差关系与参数时构造解析函数","ids":{"A":[166],"B":[195],"C":[209,210,211]},"explain":"若只给实部与虚部的和，可以先把原函数乘上一个合适的复常数，让已知的组合变成新函数的实部。"},{"name":"调和性、共轭次序和解析的关系","ids":{"A":[167,168,169],"B":[196,197,198,199],"C":[212]},"explain":"把实部和虚部交换位置，方程里的符号也会变。一对共轭调和函数调换次序后通常还要改一个符号。"},{"name":"调和函数的平方、乘积及偏导","ids":{"A":[170],"B":[200,201,202,203],"C":[213]},"explain":"判断平方或乘积是否仍调和，先把两个二阶偏导相加。乘积求导产生的交叉项不能直接丢掉。"}]}]},{"title":"第4章 复级数","summary":"同一个函数换一个中心，或换一个离中心的距离范围，展开式都可能不同。动笔前先在复平面上标出中心和奇点。","test":"同一个分式在单位圆内和单位圆外，为什么要选不同的量来作公比？","groups":[{"question":"每项趋于零，和就收敛吗？","note":"先看部分和，也就是把前几项加起来得到的数。每项趋于零是必要条件，部分和还要真的趋向一个固定值。","topics":[{"name":"复数列和复数项级数的敛散","ids":{"A":[214,215,216,217],"B":[239,240,241]},"explain":"实部和虚部要分别收敛，复数列才收敛。判断复级数时，要把这个标准用在部分和上。"},{"name":"绝对收敛、条件收敛与系数增长","ids":{"A":[218,219,220,221],"B":[242,243,244],"C":[259]},"explain":"把每一项换成模后，如果连这个正项级数都收敛，原级数就绝对收敛。反过来不一定成立。"}]},{"question":"离中心多远还能用？","note":"幂级数通常划出一个收敛圆。圆内绝对收敛，圆外发散，恰好落在圆周上的点要另算。","topics":[{"name":"幂级数在圆内、圆周和圆外的敛散","ids":{"A":[222,223,224,225,226,227,228],"B":[245,246,247,248,249]},"explain":"把点到展开中心的距离与收敛半径比较。若两者相等，原来的根值或比值判别一般不能替你决定结果。"},{"name":"收敛半径的计算与证明","ids":{"B":[250,251,252]},"explain":"先观察系数随次数增长的速度。若相邻系数的比值没有极限，可以回到系数模的 n 次根的上极限。"}]},{"question":"怎么把函数写成一串幂？","note":"先找熟悉的几何级数，把式子改成它的样子。必要时再求导或积分，写完要标清能用的范围。","topics":[{"name":"几何级数、和函数与逐项运算","ids":{"A":[229,230,231],"B":[253,254]},"explain":"等比级数的公比模小于 1 才收敛。对幂级数逐项求导或积分后，收敛半径不变，边界点要重新检查。"},{"name":"找最近的奇点确定泰勒收敛半径","ids":{"A":[232,233,234],"C":[260]},"explain":"从中心向外画越来越大的圆，碰到最近的不可解析点时就不能再扩大。分母为零的点若能约去，要先处理。"},{"name":"直接法和间接法作泰勒展开","ids":{"A":[235],"B":[255],"C":[261]},"explain":"直接法在中心逐阶求导。间接法则从已经知道的展开式出发，做代换、求导或积分。"}]},{"question":"中心附近有洞，怎么展开？","note":"把不同距离的奇点标出来，平面就分成几圈。每个圆环里都要重新判断，哪个量的模能保持小于 1。","topics":[{"name":"先确定圆环，再作洛朗展开","ids":{"A":[236,237],"B":[256],"C":[262,263]},"explain":"同一个因子，在内圈可按变量的正幂展开，在外圈可以先提出变量，再按它的倒数展开。"},{"name":"洛朗展开的适用条件和积分","ids":{"A":[238],"B":[257,258],"C":[264]},"explain":"在函数解析的圆环里作洛朗展开。沿圆环中的同心圆积分一圈时，只有负一次幂那一项可能留下贡献。"}]}]},{"title":"第5章 留数及其应用","summary":"闭合曲线里即使有奇点，算积分也不必把整条曲线走一遍。每个孤立奇点附近，先找出最关键的一个系数。","test":"一个点的留数为零，为什么仍然可能是极点？","groups":[{"question":"这个点附近出了什么问题？","note":"先看能否画一个足够小的圈，圈里只有这一个异常点。再看去掉这个点后，函数在附近有什么表现。","topics":[{"name":"奇点的孤立性、复极限与分支点","ids":{"A":[265,266,267,268,269,270],"B":[289,290,291,292]},"explain":"孤立奇点要求在一个去心邻域内单值解析。若绕一圈会换到另一个函数值，要先考虑分支问题。"},{"name":"可去奇点与极点阶数","ids":{"A":[271,272,273,274],"B":[293]},"explain":"一个分式在某点分子、分母都为零时，先数它们各有几阶零点。约去公共因子后再看还剩几阶。"},{"name":"零点阶数与对数导数","ids":{"A":[275,276,277,278],"B":[294],"C":[308]},"explain":"函数在某处有几阶零点，它的导数除以它本身，在该处的留数就是几。若是极点，留数带负号。"}]},{"question":"留数到底是哪一项？","note":"在紧挨奇点的圆环里展开，找负一次幂前面的数。其他幂次绕着这个点积一整圈，贡献都会抵消。","topics":[{"name":"可去奇点和各阶极点的留数","ids":{"A":[279,280,281,282,283],"B":[295,296,297]},"explain":"可去奇点的留数是零。简单极点可以先乘掉对应的一次因子再取极限，高阶极点还需要提取相应的导数。"},{"name":"分清洛朗展开所在圆环与奇点类别","ids":{"A":[284,285],"B":[298,299,300],"C":[309,310]},"explain":"判断中心奇点时，只用内半径为零的那一圈。更外层的展开还会受其他奇点影响，不能直接拿来分类。"},{"name":"本性奇点的留数与围道积分","ids":{"A":[286,287],"B":[301],"C":[311]},"explain":"本性奇点附近的负幂项有无穷多个，但要算留数，依然只找负一次幂那一项。"}]},{"question":"圈里有好几个奇点呢？","note":"先把奇点逐个标到图上。圈内的算进去，圈外的略去，正好在路径上的要单独讨论。","topics":[{"name":"多个极点与含参数围道","ids":{"B":[302],"C":[312,313]},"explain":"参数一变，极点可能进圈、出圈或刚好压在曲线上。先找临界值分情况，再按方向和绕行次数合并留数。"}]},{"question":"实积分怎么用留数算？","note":"想办法把原积分变成一条闭合路线的一部分。算出整圈后，还得交代新补上的那一段去了哪里。","topics":[{"name":"三角有理式的定积分","ids":{"B":[303,304],"C":[314]},"explain":"含正弦、余弦而积分范围恰好走完一圈时，可把角度改写成单位圆上的点。别漏掉微分带来的因子。"},{"name":"无穷区间上的有理式与三角乘积","ids":{"C":[315,316,317]},"explain":"给实轴补一个大半圆。选上半平面还是下半平面，要看指数因子往哪边衰减，并确认圆弧积分会消失。"},{"name":"实轴一级极点与广义积分","ids":{"A":[288],"B":[305,306,307]},"explain":"实轴上有一级极点时，左右两边分开取极限和对称挖去一段再取极限，算的是不同概念。主值存在不代表普通积分收敛。"}]}]},{"title":"第9章 拉普拉斯变换","summary":"一个不断变化的信号，怎样用代数来处理？先把时间函数换成象函数，把方程解出来，再变回时间函数。","test":"信号晚两秒才启动，和信号从一开始就在加速变化，变换后的式子有什么区别？","groups":[{"question":"哪些信号能直接查表？","note":"先认出常数、幂、指数和正弦等基本形状。周期信号只需先算一个周期，再把后面的重复合起来。","topics":[{"name":"拉氏基本变换对、存在性与初值终值","ids":{"A":[318,319,320,321,322,323,324],"B":[341,342,343]},"explain":"先核对变换存在的条件。用终值定理之前还要检查极点条件，持续振荡的信号就不能贸然算出一个终值。"},{"name":"周期函数的拉氏变换","ids":{"A":[325],"B":[344],"C":[363,364]},"explain":"把信号分成一段段一样长的周期。后面每段都比前一段多一个固定的指数因子，因此可以按等比级数求和。"}]},{"question":"波形变短了，还是推迟了？","note":"把每一秒压缩成半秒，整段波形都会变短。让信号晚两秒才出现，只是把它往右平移。","topics":[{"name":"拉氏变换的线性、尺度和频移","ids":{"A":[326,327,328,329],"B":[345]},"explain":"相加的信号可以分别变换。时间轴伸缩会改变象函数的自变量和前面的倍数，乘上指数则对应频移。"},{"name":"时移、阶跃和截断波形","ids":{"A":[330],"B":[346,347,348,349,350]},"explain":"先用阶跃函数表示从哪一刻开始，再把信号改写成从那一刻算起的形式。截断时还要记下什么时候关掉。"},{"name":"时域与象函数的微分、积分","ids":{"A":[331,332,333],"B":[351],"C":[365,366]},"explain":"时间函数求导后，变换式里会出现起始值。反过来，对象函数求导对应在时间函数上乘以负的时间变量。"}]},{"question":"怎么从象函数找回原信号？","note":"先看能否拆成查表认识的几项。若两个象函数相乘，回到时间域通常要把它们卷积起来。","topics":[{"name":"直接卷积与卷积逆变换","ids":{"A":[334,335],"B":[352,353,354],"C":[367]},"explain":"卷积时，一个函数用已经过的时间，另一个用还剩的时间。把两者的乘积从起点积到当前时刻。"},{"name":"逆变换的部分分式、配方与延时","ids":{"A":[336,337,338],"B":[355],"C":[368]},"explain":"分母有不同的一次因子时，先试部分分式。遇到二次式先配方。若带有表示延时的指数，还要把结果往后移。"},{"name":"用象函数的微分或积分求逆变换","ids":{"B":[356,357,358],"C":[369]},"explain":"遇到对数等不方便直接查表的式子，可以先对象函数求导。反变换后要把求导引入的时间因子处理回来。"}]},{"question":"微分方程怎么变成代数方程？","note":"把等号两边都作拉氏变换。导数项会带出初值，代入后求出象函数，再变回原来的未知函数。","topics":[{"name":"拉氏变换计算广义积分","ids":{"A":[339,340],"B":[359,360]},"explain":"若把广义积分认作一个拉氏变换在某个参数处的值，先检查那个参数是否位于允许的收敛范围。"},{"name":"常系数微分方程","ids":{"B":[361,362],"C":[370]},"explain":"先把各阶导数的初始值写在纸上。代入变换公式时逐项核对，再把含同一个象函数的项移到一起。"},{"name":"常系数微分方程组","ids":{"C":[371,372]},"explain":"几个未知函数各有自己的象函数。变换后先解联立代数方程，分别反变换，再用初值逐个核对。"}]}]}],"start":0}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('map-data').textContent);
+const chart=$('chart'), choices=$('chapters');
+const seq=n=>String(n).padStart(3,'0');
+const el=(tag,cls,text)=>{
+  const element=document.createElement(tag);
+  if(cls)element.className=cls;
+  if(text)element.textContent=text;
+  return element;
+};
+let current=data.start, timer, frame;
+function requested(){
+  const m=location.hash.match(/^#ch-([0-9]{1,3})$/);
+  if(!m)return data.start;
+  const i=data.chapters.findIndex(ch=>ch.title.startsWith('第'+Number(m[1])+'章 '));
+  return i<0?data.start:i;
+}
+function navigate(n){
+  const ch=data.chapters[n];
+  if(!ch)return;
+  const m=ch.title.match(/^第([0-9]+)章 /);
+  if(m&&location.hash!=='#ch-'+m[1])location.hash='ch-'+m[1];
+  show(n);
+}
+function redraw() {
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(draw);
+}
+function draw(){
+  const bounds=chart.getBoundingClientRect();
+  function box(element){
+    const r=element.getBoundingClientRect();
+    return {x:r.left-bounds.left,y:r.top-bounds.top,right:r.right-bounds.left,
+            bottom:r.bottom-bounds.top,cy:r.top+r.height*.5-bounds.top};
+  }
+  const paths=document.createDocumentFragment();
+  const stacked=matchMedia('(max-width:960px)').matches;
+  const narrow=matchMedia('(max-width:720px)').matches;
+  function link(x,y,end,stack,active){
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    const ex=end.x, ey=end.cy, mid=stack?x:(x+ex)/2;
+    const dir=ey>y?1:-1, r=Math.min(10,(ex-mid)*.75,Math.abs(ey-y)/2);
+    const start=stack?'M'+x+' '+y:'M'+x+' '+y+' H'+(mid-r)+' Q'+mid+' '+y+' '+mid+' '+(y+dir*r);
+    path.setAttribute('d',start+' V'+(ey-dir*r)+' Q'+mid+' '+ey+' '+(mid+r)+' '+ey+' H'+ex);
+    if(active)path.classList.add('active');
+    paths.append(path);
+  }
+  const root=box($('title')), intro=box(chart.querySelector('.root'));
+  for(const b of chart.querySelectorAll('.branch')){
+    const node=box(b.querySelector('.knot')), heading=box(b.querySelector('button'));
+    link(stacked?node.x-(narrow?16:22):root.right,stacked?intro.bottom+6:root.bottom-1,
+         {x:node.x,cy:heading.cy},stacked,!!b.querySelector('details[open]')&&!b.querySelector('.tips').hidden);
+    if(!b.querySelector('.tips').hidden){
+      for(const t of b.querySelectorAll('.leaf>summary,.topic')){
+        link(narrow?node.x+12:node.right+8,narrow?node.bottom+4:node.cy,box(t),narrow,t.parentElement.open);
+      }
+    }
+  }
+  $('lines').replaceChildren(paths);
+}
+function say(text){
+  clearTimeout(timer);$('status').textContent=text;
+  if(text)timer=setTimeout(()=>say(''),3300);
+}
+async function copy(button,chapter,topic,ids){
+  const book=data.source==='样例'?'随附的样例题库':'我自己的题册';
+  const version=data.source==='样例'?'':'（版本 '+data.version+'）';
+  const request='$exam-killer 用'+book+'带我练《'+data.course+'》'+version+'的'+chapter.title+
+    '「'+topic.name+'」，按书序练 '+ids.join('、')+' 题。一次一道，等我作答后再讲。';
+  try{
+    await navigator.clipboard.writeText(request);
+    say('已复制练习请求，粘贴到 Codex 就能开始。');
+  }catch{
+    if(!button.isConnected)return;
+    let area=button.parentElement.querySelector('textarea');
+    if(!area){
+      area=el('textarea');area.readOnly=true;area.rows=4;
+      area.setAttribute('aria-label','手动复制练习请求');button.after(area);
+    }
+    area.value=request;area.focus();area.select();
+    say('已选中练习请求，可以手动复制。');redraw();
+  }
+}
+function leaf(chapter,topic){
+  const ids=Object.values(topic.ids).flat();
+  if(!ids.length&&!topic.explain){
+    const div=el('div','leaf');div.append(el('div','topic',topic.name));return div;
+  }
+  const node=el('details','leaf');
+  const label=el('summary');label.append(el('span','',topic.name),el('span','count',ids.length?ids.length+' 题':'解释'));
+  const list=el('div','numbers');
+  if(topic.explain)list.append(el('p','explain',topic.explain));
+  for(const [tier,caption] of [['A','基础'],['B','变式'],['C','综合']]){
+    if(!topic.ids[tier])continue;
+    const row=el('div','row');
+    row.append(el('b','',tier+' '+caption),el('span','ids',topic.ids[tier].map(seq).join('、')));
+    list.append(row);
+  }
+  if(ids.length){
+    const button=el('button','copy','复制这组练习');
+    button.setAttribute('aria-label','复制「'+topic.name+'」的练习请求');
+    button.onclick=()=>copy(button,chapter,topic,ids.map(seq));list.append(button);
+  }
+  node.append(label,list);
+  node.ontoggle=()=>{refresh();redraw()};
+  return node;
+}
+function refresh(){
+  const entries=Array.from(chart.querySelectorAll('details'));
+  $('all').hidden=!entries.length;
+  const compact=Array.from(chart.querySelectorAll('.tips')).every(x=>x.hidden);
+  chart.classList.toggle('compact',compact);
+  $('brief').setAttribute('aria-pressed',String(compact));
+  $('brief').textContent=compact?'显示考点':'只看思路';
+  $('help').textContent=compact?'点开一个问题，查看相关考点。':$('help').dataset.normal;
+  const verb=entries.some(x=>x.querySelector('.ids'))?'题号':'解释';
+  const open=entries.every(x=>x.open&&!x.closest('.tips').hidden);
+  $('all').setAttribute('aria-pressed',String(open));
+  $('all').textContent=(open?'收起全部':'展开全部')+verb;
+}
+function toggle(section,expanded){
+  section.querySelector('button').setAttribute('aria-expanded',String(expanded));
+  section.querySelector('.tips').hidden=!expanded;
+  section.querySelector('.knot p').hidden=!section.querySelector('.knot p').textContent;
+}
+function show(n){
+  if(n<0||n>=data.chapters.length)return;
+  current=n;
+  const ch=data.chapters[n], topics=ch.groups.flatMap(x=>x.topics);
+  const ids=topics.flatMap(x=>Object.values(x.ids).flat());
+  const match=ch.title.match(/^(第\s*\d+\s*章)\s*(.+)$/);
+  document.title=data.course+' · '+ch.title+' · 章节思维导图 | Exam Killer';
+  choices.selectedIndex=n;
+  $('prev').disabled=n===0;$('next').disabled=n===data.chapters.length-1;
+  $('course').textContent=data.course;
+  $('num').textContent=match?match[1]:'';
+  $('title').textContent=match?match[2]:ch.title;
+  $('title').classList.toggle('long',$('title').textContent.length>6);
+  $('lead').textContent=ch.summary;$('lead').hidden=!ch.summary;
+  $('stats').textContent=topics.length+' 个考点'+(ids.length?'　·　'+ids.length+' 道题':'')+(data.source==='样例'?'　·　样例':'');
+  const explained=topics.some(x=>x.explain);
+  $('help').dataset.normal=ids.length?(explained?'点开考点，看解释和分层题号。':'点开考点，查看分层题号。'):
+    (explained?'点开考点，看它是什么意思。':'点问题收起分支，试着复述要点。');
+  $('check').textContent=ch.test;$('check').parentElement.hidden=!ch.test;
+  $('branches').replaceChildren();say('');
+  for(const [i,g] of ch.groups.entries()){
+    const section=el('div','branch'), knot=el('div','knot'), h=el('h2'), btn=el('button');
+    const index=el('span','index',String(i+1).padStart(2,'0')), icon=el('span','expander');
+    index.setAttribute('aria-hidden','true');icon.setAttribute('aria-hidden','true');
+    btn.append(index,el('span','',g.question),icon);
+    const tips=el('div','tips');tips.id='group-'+i;
+    btn.setAttribute('aria-controls',tips.id);
+    for(const topic of g.topics)tips.append(leaf(ch,topic));
+    btn.onclick=()=>{toggle(section,tips.hidden);refresh();redraw()};
+    h.append(btn);knot.append(h,el('p','',g.note));
+    section.append(knot,tips);toggle(section,true);$('branches').append(section);
+  }
+  refresh();redraw();
+}
+for(const [i,ch] of data.chapters.entries())choices.add(new Option(ch.title,String(i)));
+choices.parentElement.hidden=data.chapters.length===1;
+choices.onchange=()=>navigate(choices.selectedIndex);
+$('prev').onclick=()=>navigate(current-1);
+$('next').onclick=()=>navigate(current+1);
+$('reset').onclick=()=>show(current);
+$('brief').onclick=()=>{
+  const expand=chart.classList.contains('compact');
+  for(const b of chart.querySelectorAll('.branch'))toggle(b,expand);
+  refresh();redraw();
+};
+$('all').onclick=()=>{
+  const expand=$('all').getAttribute('aria-pressed')!=='true';
+  for(const b of chart.querySelectorAll('.branch'))toggle(b,true);
+  for(const d of chart.querySelectorAll('details'))d.open=expand;
+  refresh();redraw();
+};
+new ResizeObserver(redraw).observe(chart);
+window.addEventListener('resize',redraw);
+window.addEventListener('hashchange',()=>{if(requested()!==current)show(requested())});
+show(requested());
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 给共享资源库推荐一门课
+    url: https://github.com/Odyphus/exam-killer-courses/issues/new?template=recommend.yml
+    about: 填写科目、原课链接和推荐理由，也欢迎推荐新学科。
+  - name: 直接提交课程推荐 PR
+    url: https://github.com/Odyphus/exam-killer-courses/blob/main/CONTRIBUTING.md
+    about: 查看如何把推荐写入共享资源库。

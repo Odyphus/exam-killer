@@ -1,0 +1,5 @@
+# Known working Windows Python runtime. The launcher uses local packages only.
+Pillow==13.0.0
+pypdf==6.21.4
+pypdfium2==5.13.0
+reportlab==4.4.9

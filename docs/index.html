@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="按考试范围安排练习，逐章梳理知识点，做一道讲一道，二刷只重练没把握的题。用 Codex 从自己的课程资料开始复习。">
+  <meta property="og:title" content="Exam Killer · 一套高效的考试速通方案">
+  <meta property="og:description" content="先找准考点，逐章练习。一刷圈出薄弱点，拍照生成二刷清单。">
+  <meta property="og:image" content="https://odyphus.github.io/exam-killer/assets/cover.png">
+  <meta property="og:url" content="https://odyphus.github.io/exam-killer/">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Exam Killer · 考试终结者 | 高效考试速通方案</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="done" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4.5L6 21z"/></symbol>
+</svg>
+<a class="jump" href="#main">跳到正文</a>
+<header class="frame mast">
+  <a class="brand" href="./" aria-label="Exam Killer 期末题库首页"><img width="34" height="34" src="assets/mark.svg" alt="">Exam Killer</a>
+  <nav aria-label="页面导航">
+    <a href="#install">安装</a>
+    <a href="#materials">编题库</a>
+    <a href="#study">刷题</a>
+    <a href="#samples"><span>公开</span>样例</a>
+    <a href="https://github.com/Odyphus/exam-killer-courses" aria-label="共享资源库"><span>共享</span>资源库</a>
+    <a href="https://github.com/Odyphus/exam-killer">GitHub <svg class="icon"><use href="#out"/></svg></a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero frame" aria-labelledby="headline">
+    <div class="hero-copy">
+      <h1 id="headline">一套高效的<br><span class="marked">考试速通方案<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q122 -1 294 9M28 17Q167 7 268 10"/></svg></span></h1>
+      <p>先弄清考什么，再按章节做一道、讲一道。<br>一刷圈出没把握的题，隔一阵再独立做一遍。<br>从整理资料到考前二刷，Codex 全程陪你练。</p>
+      <div class="actions">
+        <button class="solid" type="button" data-copy="install-text"><svg class="icon"><use href="#copy"/></svg><span>复制安装指令</span></button>
+        <a class="subtle" href="#install">怎么用<svg class="icon"><use href="#next"/></svg></a>
+      </div>
+      <p class="fine">把安装指令发给 Codex，新开对话就能用。</p>
+    </div>
+    <figure class="edition" aria-label="真实样页，大学物理习题册第 19 页">
+      <div class="stack">
+        <div class="back"></div>
+        <div class="paper far"><img width="894" height="1263" src="assets/algorithms.webp" alt=""></div>
+        <a class="paper near" href="samples/ph/exercises.pdf#page=2" title="打开大学物理原第 19 页（节选第 2 页）"><img width="1370" height="1937" src="assets/physics.webp" alt="第 15 章振动的原始习题页，圈出了 069 题。点开查看 PDF。" fetchpriority="high">
+          <svg class="ink" viewBox="0 0 595 842" aria-hidden="true"><path d="M61 274c-11-8-34 3-27 14 5 9 35 10 39-2 3-10-10-15-22-14-8 0-18 6-17 12"/><path d="m496 476 5 5 15-25"/></svg>
+        </a>
+        <div class="slip" aria-hidden="true">二刷</div>
+      </div>
+      <figcaption><span>大学物理样例</span><span>习题册 · 第 19 页</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="frame section split" id="install">
+    <div class="intro">
+      <h2>从哪儿开始？</h2>
+      <p>Exam Killer 是一款 Codex Skill。安装一次，就可以用它复习自己的课程。</p>
+      <a class="line-link" href="#materials">有课程资料，先编题库 <svg class="icon"><use href="#next"/></svg></a>
+      <a class="line-link" href="#study">已有题册，直接刷题 <svg class="icon"><use href="#next"/></svg></a>
+      <a href="https://github.com/Odyphus/exam-killer/releases/latest/download/exam-killer.zip" class="line-link"><svg class="icon"><use href="#down"/></svg>手动安装 · 技能 ZIP</a>
+    </div>
+    <div class="procedure">
+      <div class="step"><b aria-hidden="true">1</b><div>
+        <h3>复制这句话，发给 Codex</h3>
+        <div class="paste"><code id="install-text">请用 $skill-installer 安装 https://github.com/Odyphus/exam-killer/tree/main/skills/exam-killer 并检查运行环境。</code><button type="button" data-copy="install-text" aria-label="复制完整安装指令"><svg class="icon"><use href="#copy"/></svg><span>复制</span></button></div>
+        <details><summary>下载 ZIP 后怎么手动安装？</summary><p>解压后，把 <code>exam-killer</code> 文件夹放进 <code>$CODEX_HOME/skills/</code>。没有设置 CODEX_HOME 时，默认放到用户主目录的 <code>.codex/skills/</code>。用过旧版 <code>exam-bank</code> 的同学，可以让 Codex 先备份个人改动再迁移。重启后新建对话。</p></details>
+      </div></div>
+      <div class="step"><b aria-hidden="true">2</b><div>
+        <h3>新开对话，选一种方式开始</h3>
+        <p>说「帮我编题库」，AI 会主动提醒你准备资料。说「带我刷题」，发来手中的题册，就可以从想学的那一章开始。</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="materials" class="tint">
+    <div class="frame split">
+      <div class="intro">
+        <span class="mode">模式一</span>
+        <h2>编题库</h2>
+        <p>不确定该复习什么，就让 AI 先盘点。它会对照本次考试范围选题、去重，重新解题核对答案和解析。</p>
+        <div class="paste"><span id="ask-text">帮我编题库。先看看这些资料，缺什么告诉我。资料够了就按这次考试的范围直接做完。</span><button type="button" data-copy="ask-text" aria-label="复制编题请求"><svg class="icon"><use href="#copy"/></svg><span>复制</span></button></div>
+      </div>
+      <div class="procedure">
+        <div class="step"><b aria-hidden="true">1</b><div>
+          <h3>按提示发资料，有多少给多少</h3>
+          <p>把文件拖进对话，或直接指定文件夹。一份写清范围、带例题的讲义就可以开始。</p>
+          <dl class="guide">
+            <dt>考试范围</dt><dd>老师划的重点、分值表、最后一节课的笔记</dd>
+            <dt>课程内容</dt><dd>课件、教材、课堂笔记</dd>
+            <dt>题目来源</dt><dd>作业、例题、样卷、往年真题或回忆版</dd>
+            <dt>核对答案</dt><dd>有参考答案、批改记录或老师讲评就一起发</dd>
+          </dl>
+        </div></div>
+        <div class="step"><b aria-hidden="true">2</b><div>
+          <h3>拿到四份材料</h3>
+          <dl class="guide">
+            <dt>习题册 PDF</dt><dd>按章练习，相似的题放在一起，由浅入深。</dd>
+            <dt>答案册 PDF</dt><dd>做完快速对答案，核对关键得分点。</dd>
+            <dt>勾题单 PDF</dt><dd>直接圈出二刷要重做的原题号。</dd>
+            <dt>解析册 MD</dt><dd>给 AI 讲题用的 Markdown 文件。换对话时和习题册一起发，不用打印。</dd>
+          </dl>
+        </div></div>
+        <div class="step"><b aria-hidden="true">3</b><div>
+          <h3>每章分 A、B、C 三层</h3>
+          <p>每层按教材和课件顺序排。时间够就全做，时间紧先做 A，再从 B、C 补齐没练过的考点。</p>
+          <dl class="guide">
+            <dt>A　基础必做</dt><dd>掌握概念、公式的适用条件和标准步骤。</dd>
+            <dt>B　巩固变式</dt><dd>换条件、换问法，练习判断用什么方法。</dd>
+            <dt>C　综合提高</dt><dd>串起多个考点，练完整推导和分类讨论。</dd>
+          </dl>
+          <p><strong>习题册建议印两份。</strong>第二份留给二刷，免得看到上次的笔迹。</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="study" class="section frame split">
+    <div class="intro">
+      <span class="mode">模式二</span>
+      <h2>刷题</h2>
+      <p>拿出习题册，从你要复习的那一章开始。有解析册也一起发，AI 可以按原题号查阅。</p>
+      <div class="paste"><span id="study-text">按我发的题册带我刷题。先理清本章思路，再出第一题，等我做完再讲。</span><button type="button" data-copy="study-text" aria-label="复制刷题请求"><svg class="icon"><use href="#copy"/></svg><span>复制</span></button></div>
+    </div>
+    <div class="procedure">
+      <div class="step"><b aria-hidden="true">1</b><div>
+        <h3>先梳理本章的知识点</h3>
+        <p>每章先听 AI 讲清楚主要问题和知识点之间的关系。遇到单纯形法，先想清楚“往哪走”和“走多远”，再学检验数和比值。</p>
+        <a id="map-demo" class="line-link" href="samples/or/mindmap.html#ch-2">打开线性规划思维导图 <svg class="icon"><use href="#next"/></svg></a>
+        <p><strong>零基础</strong>就直接说。AI 会推荐一门对口的 B 站课，或给出搜课关键词。建议选课时少的速通课，只看本章对应的部分，看完就回来做题。</p>
+      </div></div>
+      <div class="step"><b aria-hidden="true">2</b><div>
+        <h3>自己做一道，AI 讲一道</h3>
+        <p>先遮住答案，自己动笔。AI 讲题时，先精讲这道题要用的知识点，再回到题目一步步解。遇到卡点可以随时追问，也可以只要提示。</p>
+        <p><strong>讲完发 <kbd>1</kbd>，接着讲下一题。</strong>在纸上做题时也可以提前发。有连续题源时，AI 能在处理消息时先准备后面几题的思路，减少等待。消息送达时间取决于客户端。</p>
+        <details><summary>如果我的答案也是 1 呢？</summary><p>刚问你算出多少时，AI 会把 1 当作答案。要接着讲也可以直接说「下一题」。</p></details>
+      </div></div>
+      <div class="step"><b aria-hidden="true">3</b><div>
+        <h3>一刷圈题，拍照排出二刷清单</h3>
+        <p>做错、不会、拿不准、蒙对或看提示才会的题，都在勾题单上圈号。一刷结束，把整张单子拍给 AI，拍全科目、章节和题号。</p>
+        <p>AI 按章和 A、B、C 分层统计，去掉重复题号，看不清的单列确认。隔一阵翻开第二本，只重做清单里的题。</p>
+        <details><summary>为什么多做题，还要二刷？</summary><p>合上答案，自己想出第一步，练的是主动回忆。隔天再试，看看还能不能独立做出来，用的是间隔重复。相关研究见<a href="https://pubmed.ncbi.nlm.nih.gov/33683913/">课堂测验综述</a>和<a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">分散练习综述</a>。</p></details>
+      </div></div>
+    </div>
+    <aside id="methods" aria-labelledby="methods-title">
+      <h3 id="methods-title">一刷和二刷的原理</h3>
+      <p>Ali Abdaal《高效备考技巧大师课》· B 站</p>
+      <a href="https://www.bilibili.com/video/BV1fc7tzTE4t/?p=1&amp;t=401" target="_blank" rel="noopener noreferrer"><span>主动回忆</span><span>第 1 集　06:41 <svg aria-hidden="true" class="icon"><use href="#out"/></svg></span></a>
+      <a href="https://www.bilibili.com/video/BV1fc7tzTE4t/?p=2&amp;t=0" target="_blank" rel="noopener noreferrer"><span>间隔重复</span><span>第 2 集　00:00 <svg aria-hidden="true" class="icon"><use href="#out"/></svg></span></a>
+      <a href="https://www.bilibili.com/video/BV1fc7tzTE4t/?p=2&amp;t=364" target="_blank" rel="noopener noreferrer"><span>复习日志</span><span>第 2 集　06:04 <svg aria-hidden="true" class="icon"><use href="#out"/></svg></span></a>
+    </aside>
+  </section>
+
+  <section id="samples" class="section frame">
+    <div class="sample-heading">
+      <div><h2>先试一题，再用自己的课编一套</h2>
+      <p>想跑一遍从一刷到二刷的流程，可以用复变函数全册。想看不同学科的题怎么排，下面三门课各选了几页。</p></div>
+    </div>
+    <article class="full-sample">
+      <a class="thumb" href="practice.html?course=cx"><img src="assets/cx-index.webp" width="893" height="1263" loading="lazy" alt="复变函数习题册首页"></a>
+      <div><span class="mode">完整示例　·　6 章　372 题</span>
+        <h3>复变函数与积分变换</h3>
+        <p>从复数运算练到留数和积分变换。先独立做一道，卡住时再看提示。把拿不准的题圈出来，隔天重做。</p>
+        <div class="actions">
+          <a class="solid" href="practice.html?course=cx">试做第 001 题 <svg class="icon"><use href="#next"/></svg></a>
+          <a class="line-link" href="https://github.com/Odyphus/exam-killer/releases/latest/download/complex-analysis.zip"><svg class="icon"><use href="#down"/></svg>下载完整题库</a>
+        </div>
+        <div class="files"><a href="samples/cx/exercises.pdf">习题册</a><a href="samples/cx/answers.pdf">答案册</a><a href="samples/cx/checklist.pdf">勾题单</a><a href="samples/cx/solutions.md" download="复变函数_解析册.md">解析 MD</a><a href="samples/cx/mindmap.html">章节导图</a><a href="samples/cx/retry.html">二刷选题</a></div>
+      </div>
+    </article>
+    <div class="sample-heading">
+      <div><h3>三科节选</h3><p>习题沿用原书题号。答案册选取相同的题，按节选顺序重新排版。</p></div>
+      <a class="line-link" href="https://github.com/Odyphus/exam-killer/releases/latest/download/sample-pages.zip"><svg class="icon"><use href="#down"/></svg>下载三科节选</a>
+    </div>
+    <div class="library">
+      <article>
+        <a href="practice.html?course=or" class="thumb"><img src="assets/or-index.webp" width="834" height="1179" loading="lazy" alt="运筹学习题册节选"></a>
+        <div><h3>运筹学</h3><p>节选 21 题 · 原第 1–3、10、11 页</p><p>画可行域、判断出基行，再做两阶段法。</p>
+          <a class="practice" href="practice.html?course=or">开始试做 <svg class="icon"><use href="#next"/></svg></a>
+          <div class="files"><a href="samples/or/exercises.pdf">习题册</a><a href="samples/or/answers.pdf">答案册</a><a href="samples/or/solutions.md" download="运筹学_解析册.md">解析 MD</a><a href="samples/or/mindmap.html">章节导图</a></div>
+        </div>
+      </article>
+      <article>
+        <a href="practice.html?course=ph" class="thumb"><img src="assets/ph-index.webp" width="834" height="1179" loading="lazy" alt="大学物理习题册节选"></a>
+        <div><h3>大学物理</h3><p>节选 21 题 · 原第 9、19、36、49 页</p><p>从电磁感应到振动、机械波和光的干涉。</p>
+          <a class="practice" href="practice.html?course=ph">开始试做 <svg class="icon"><use href="#next"/></svg></a>
+          <div class="files"><a href="samples/ph/exercises.pdf">习题册</a><a href="samples/ph/answers.pdf">答案册</a><a href="samples/ph/solutions.md" download="大学物理_解析册.md">解析 MD</a><a href="samples/ph/mindmap.html">章节导图</a></div>
+        </div>
+      </article>
+      <article>
+        <a href="practice.html?course=ds" class="thumb"><img src="assets/ds-index.webp" width="834" height="1179" loading="lazy" alt="数据结构与算法习题册节选"></a>
+        <div><h3>数据结构与算法</h3><p>节选 20 题 · 原第 5、13、22、32 页</p><p>从栈与队列到树、图和排序，练习读图与写算法。</p>
+          <a class="practice" href="practice.html?course=ds">开始试做 <svg class="icon"><use href="#next"/></svg></a>
+          <div class="files"><a href="samples/ds/exercises.pdf">习题册</a><a href="samples/ds/answers.pdf">答案册</a><a href="samples/ds/solutions.md" download="数据结构与算法_解析册.md">解析 MD</a><a href="samples/ds/mindmap.html">章节导图</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="join" class="section frame split" aria-labelledby="join-title">
+    <div class="intro">
+      <span class="mode">参与开源</span>
+      <h2 id="join-title">一起改进 Exam Killer</h2>
+      <p>这个 Skill 还在早期阶段。一次真实的复习经历，就能帮我们找到值得改的地方。</p>
+      <div class="join-links">
+        <a href="#install">安装技能</a>
+        <a href="practice.html?course=or&amp;n=15">试做运筹学第 015 题</a>
+      </div>
+    </div>
+    <div class="join-options">
+      <div>
+        <h3>推荐一门帮过你的课</h3>
+        <p><a href="https://github.com/Odyphus/exam-killer-courses">共享资源库</a>刚起步，收录的课程还很少。贴上原课链接，写下科目，再说一句它帮你听懂了什么。新学科也欢迎。</p>
+        <div class="join-links">
+          <a href="https://github.com/Odyphus/exam-killer-courses/issues/new?template=recommend.yml">提 Issue 推荐课程</a>
+          <a href="https://github.com/Odyphus/exam-killer-courses/blob/main/CONTRIBUTING.md">看指南，提交 PR</a>
+        </div>
+      </div>
+      <div>
+        <h3>哪一步不好用？</h3>
+        <p>欢迎到主仓库提 Issue。说说你想省掉哪一步，或遇到了什么问题。如果是错题，记得附上科目和题号。</p>
+        <div class="join-links">
+          <a href="https://github.com/Odyphus/exam-killer/issues/new?template=suggestion.yml">提改进建议</a>
+          <a href="https://github.com/Odyphus/exam-killer/issues/new?template=problem.yml">反馈问题或错题</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section frame split faq">
+    <div class="intro"><h2>开始前常问的事</h2></div>
+    <div>
+      <details><summary>我的课不在样例里，能用吗？</summary><p>可以。直接把你的考试范围、课件或习题发给 Codex。共享资源库里没收录的课也能编，手头已有题册就能直接刷。</p></details>
+      <details><summary>试做样例需要安装 Codex 吗？</summary><p>直接在上面点「开始试做」。要离线选题和导出二刷卷，下载复变函数完整示例，解压后在电脑浏览器中打开「05_二刷选题.html」。</p></details>
+      <details><summary>第一遍要把 A、B、C 全做完吗？</summary><p>A 练概念和基本方法，B 练条件变化，C 练综合题。时间够就依次做。时间紧可用离线工具里的首轮选题，先覆盖每个考点，错了再补相似题。</p></details>
+      <details><summary>资料放哪儿，网站会收到吗？</summary><p>资料直接在你自己的 Codex 工作区处理。本站没有上传入口。试做时标记的题号只保留在当前浏览器，换设备前可先复制清单。</p></details>
+      <details><summary>安装后找不到技能怎么办？</summary><p>重启 Codex 后新建对话，输入 <code>$exam-killer</code> 检查。制作新课需要 Python 3.11 及以上和 Node.js 20 及以上。可以让 Codex 先检查环境。仓库提供了<a href="https://github.com/Odyphus/exam-killer/blob/main/skills/exam-killer/references/commands.md">详细用法</a>。</p></details>
+      <details><summary>题目和答案会怎么检查？</summary><p>先按范围检查缺题，再把题面和答案分开，逐题重做、核对。程序还会检查题号、版面和二刷导出。学科推理仍可能有错，发现问题可以带科目和题号去<a href="https://github.com/Odyphus/exam-killer/issues">仓库反馈</a>。</p></details>
+    </div>
+  </section>
+</main>
+<footer class="frame"><a href="#join">推荐课程与反馈</a><a href="https://github.com/Odyphus/exam-killer">Odyphus / GitHub <svg class="icon"><use href="#out"/></svg></a></footer>
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
