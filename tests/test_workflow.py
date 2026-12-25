@@ -160,6 +160,27 @@ class Course(unittest.TestCase):
         self.assertEqual(migrated['books'][1]['s'],[1])
         self.assertEqual(src['books'][0]['s'],[1])
 
+    def test_lesson_point_follows_print_number_and_stays_out_of_quizzes(self):
+        p=self.prepare()
+        self.assertEqual(settings(p)['编号方式'],'按书序')
+        doc=load(p/'c01.json')
+        q=doc['题目'][0]
+        q.update(题号=17,讲解考点='K01 代入已知量')
+        save(p/'c01.json',doc)
+        merge_reviews(p,collect(p,settings(p))[0],self.reviewed(p))
+        doc['题目'].append(dict(q,题号=6,层='B',题干='2 加 2 等于 _____。',
+                                答案='4',解析='两组各两个，共四个。',讲解考点='K02 合并数量'))
+        save(p/'c01.json',doc)
+        lesson=window(p,'数学',mode='lesson',start=1)
+        self.assertEqual(lesson['题目'][0]['对应考点'],'K01 代入已知量')
+        self.assertEqual(lesson['下一道原题']['题号'],2)
+        self.assertNotIn('对应考点',lesson['下一道原题'])
+        for mode in ('quiz','hint'):
+            self.assertNotIn('对应考点',window(p,'数学',mode=mode,start=1)['题目'][0])
+        pending=window(p,'数学',mode='lesson',start=2)['题目'][0]
+        self.assertIn('待核对',pending)
+        self.assertNotIn('对应考点',pending)
+
     def test_own_chapters_and_pending_review(self):
         p=self.prepare()
         doc=load(p/'c02.json')

@@ -73,6 +73,7 @@ def settings(p):
     safe_name(cfg.get('名称'))
     mode=cfg.get('模式','新课')
     need(mode in ('定稿复现','新课'),'模式请填“新课”或“定稿复现”。')
+    need(cfg.get('编号方式','沿用') in ('按书序','沿用'),'编号方式请填“按书序”或“沿用”。')
     fixed=mode=='定稿复现'
     names=cfg.get('课程')
     need(isinstance(names,dict) and names,'至少登记一门课，参照 references/schema.md。')

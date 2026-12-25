@@ -62,7 +62,7 @@ def create(name,code,root):
     need(not target.exists(),f'目录已存在，保留原项目。请换一个项目名。{target}')
     target.mkdir(parents=True)
     for d in ['入库材料','附图']:(target/d).mkdir()
-    save(target/'项目.json',{'名称':name,'模式':'新课','课程':{code:name},'打印':DEFAULT})
+    save(target/'项目.json',{'名称':name,'模式':'新课','编号方式':'按书序','课程':{code:name},'打印':DEFAULT})
     save(target/f'{code}.json',{'范围依据':'待核对','章节':[],'题目':[]})
     txt(target/'下一步.txt',f'把已确认的课件、考纲和历年题放入“入库材料”，插图放入“附图”。\n把这个目录发给 Codex，说明哪些是本次考试信息，哪些仅供参考。告诉它“帮我编题库”。它会按顺序处理取舍、编题、复核和出册。无需自己填表。')
     return target

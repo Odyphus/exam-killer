@@ -174,7 +174,7 @@ def start(courses,sources,root=None,name=None):
         inputs.mkdir(parents=True)
         (stage/'附图').mkdir()
         codes={f'c{i:02d}':subject for i,subject in enumerate(courses,1)}
-        save(stage/'项目.json',{'名称':title,'模式':'新课','课程':codes,'打印':DEFAULT})
+        save(stage/'项目.json',{'名称':title,'模式':'新课','编号方式':'按书序','课程':codes,'打印':DEFAULT})
         for code in codes:save(stage/f'{code}.json',{'范围依据':'待核对','章节':[],'题目':[]})
         used=set()
         for path,ref in picked:

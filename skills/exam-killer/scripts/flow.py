@@ -20,7 +20,7 @@ def merge_reviews(p,units,directory):
     for f in files:
         code=f.name.removesuffix('.复核.json')
         need(code in units,f'复核文件 {f.name} 与本项目科目不符。')
-        items={q['n']:q for q in units[code]['items']}
+        items={q.get('source_n',q['n']):q for q in units[code]['items']}
         patches=ledger(directory,code)
         need(patches,f'{f.name} 没有任何复核行。')
         existing=ledger(p,code)

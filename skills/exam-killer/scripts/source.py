@@ -110,7 +110,55 @@ def review_status(rec,z):
                 if abs(Decimal(results[0])-Decimal(results[1]))>Decimal(str(z.get('tolerance',0))):
                     return '独立数值与给定答案不同'
     return '记录齐全'
-def data_course(p,c,name,stock,outline=False):
+def apply_order(selected,raw,book_order,reports):
+    # Preserve the source identity used by review ledgers and progress. Public
+    # numbers, related questions and edition keys belong to the printed order.
+    by_source={q['题号']:q for q in raw['题目']}
+    numbers={z['n']:i if book_order else z['n'] for i,z in enumerate(selected,1)}
+    for rec in reports:rec['册号']=numbers.get(rec['编号'])
+    for z in selected:
+        sid=z['n']
+        if book_order:
+            z['source_n']=sid
+            z['n']=numbers[sid]
+        q=by_source[sid]
+        if 'q' not in z:continue
+        # Explicit links only. Never edit an external page, exercise number or formula.
+        refs=q.get('题号引用',{})
+        keys={'出处':'src','解析':'why','提示':'hint','练习要求':'practice'}
+        need(isinstance(refs,dict) and set(refs)<=keys.keys(),f'源号 {sid} 题号引用字段有误。')
+        for field,tokens in refs.items():
+            k=keys[field]
+            need(k in z and isinstance(tokens,list) and tokens and all(nonempty(t) for t in tokens),f'源号 {sid} 缺少引用内容。')
+            repl={}
+            for token in tokens:
+                hits=re.findall(r'(?<![0-9])[0-9]{3}(?![0-9])',token)
+                need(len(hits)==1 and int(hits[0]) in numbers and token in z[k],f'源号 {sid} 的引用 {token} 不在本版或原文中，请核对。')
+                repl[token]=token.replace(hits[0],format(numbers[int(hits[0])],'03d'))
+            z[k]=re.sub('|'.join(map(re.escape,sorted(repl,key=len,reverse=True))),lambda m:repl[m[0]],z[k])
+    return numbers
+
+def coverage(raw,chapters,numbers,label):
+    rows=raw.get('考法核对',[])
+    need(isinstance(rows,list),label+' 的考法核对应为列表。')
+    out=[];seen=set()
+    for row in rows:
+        require_fields(row,'章 考法 依据 覆盖 题号 说明',label+' 考法核对')
+        ch,ids,level=row['章'],row['题号'],row['覆盖']
+        title=clean_text(row['考法'],label+' 考法')
+        need(type(ch)==int and ch in chapters and (ch,title) not in seen,label+' 章号有误或考法重复 '+title)
+        seen.add((ch,title))
+        need(level in ('直接','部分','无','排除'),title+' 请选择直接、部分、无或排除。')
+        need(isinstance(ids,list) and all(type(n)==int and n in numbers for n in ids) and len(ids)==len(set(ids)),title+' 的题源号重复或未入册。')
+        need(bool(ids)==(level in ('直接','部分')),title+' 的覆盖结论与入册题不一致。')
+        out.append(dict(章=ch,考法=title,依据=clean_text(row['依据'],title),覆盖=level,
+                        册号=sorted(numbers[n] for n in ids),说明=clean_text(row['说明'],title)))
+    return out
+
+def data_course(p,c,name,stock,outline=False,book_order=None):
+    if book_order is None:
+        book_order=(p/'项目.json').exists() and settings(p).get('编号方式')=='按书序'
+
     raw=load(p/(c+'.json'))
     scope,chapters=chapter_map(raw,name)
     reports=[];selected=[];ids=set();seen={};figs={};problems=[]
@@ -194,7 +242,24 @@ def data_course(p,c,name,stock,outline=False):
                order=meta['topics'].index(topic),difficulty=difficulty,space=blank,rows=ruled,
                first=q.get('首轮',False),title=title,src=source,reason=reason,**fields)
         need(isinstance(z['first'],bool),label+' 首轮应填 true 或 false。')
-        graphic=b''
+        if '取材' in q:
+            need(q['取材'] in ('原题','原题节选','改编','自编'),label+' 请区分原题、原题节选、改编和自编。')
+            if q['取材'] in ('原题','原题节选'):
+                need(file and not any(w in source for w in ('自编','自拟','改编')),label+' 请核对原题出处和原件。')
+            elif q['取材'] not in source: problems.append(label+' 请在出处明确标明取材方式。')
+            report['取材']=q['取材']
+        if '训练' in q or '练习要求' in q:
+            need(q.get('训练') in ('全','练'),label+' 训练只填“全”或“练”。')
+            z['training']=q['训练']
+            z['practice']=clean_text(q.get('练习要求'),label+' 练习要求')
+            report['训练']=z['training']
+        if '讲解考点' in q:
+            z['lesson_point']=clean_text(q['讲解考点'],label+' 讲解考点')
+        if '工具提示' in q or '工具用法' in q:
+            z['tool_label']=clean_text(q.get('工具提示'),label+' 工具提示')
+            need(len(z['tool_label'])<=35,label+' 工具提示请缩至 35 字以内。')
+            z['tool_note']=clean_text(q.get('工具用法'),label+' 工具用法')
+        graphic=b""
         if q.get('附图'):
             image_path=real_file(p/'附图',q['附图'])
             need(image_path.suffix.lower()in ('.png','.jpg','.jpeg','.webp','.bmp'),label+' 仅使用 PNG、JPG、WebP 或 BMP 题图。')
@@ -219,6 +284,8 @@ def data_course(p,c,name,stock,outline=False):
         selected.append(z)
     by_ch={ch['name']:i for i,ch in enumerate(chapters.values())}
     selected.sort(key=lambda z:(by_ch[z['chap']],z['rank'],z['order'],z['difficulty'],z['n']))
+    numbers=apply_order(selected,raw,book_order,reports)
+    checks=coverage(raw,chapters,numbers,name)
     for z in selected:
         z['related']=[t['n']for t in selected if t['chap']==z['chap']and t['topic']==z['topic']and t['n']!=z['n']][:8]
     if '待核对' in scope:problems.append(name+' 需说明本次考试范围依据。')
@@ -228,7 +295,7 @@ def data_course(p,c,name,stock,outline=False):
             if not any(z['topic']==t for z in batch):problems.append(name+' '+meta['name']+' 未覆盖考点 '+t)
         for f in meta['forms']:
             if not any(z['form']==f for z in batch):problems.append(name+' '+meta['name']+' 未覆盖题型 '+f)
-    return dict(items=selected,media=figs,problems=problems,scope=scope,chapters=chapters,log=reports,key=None if outline else version(c,selected))
+    return dict(items=selected,checks=checks,media=figs,problems=problems,scope=scope,chapters=chapters,log=reports,key=None if outline else version(c,selected))
 
 def collect(p,cfg,outline=False):
     if cfg['模式']=='定稿复现':
@@ -236,9 +303,9 @@ def collect(p,cfg,outline=False):
         return {c:dict(items=load(p/'数据'/f'revised{c}.json')['items'],media={},problems=[],scope='沿用已确认的公开样例',key=fixed['题目'][c]['记录标识']) for c in cfg['课程']},[]
     rows=index(p)
     mapping={r['文件']:r for r in rows}
-    return {c:data_course(p,c,name,mapping,outline) for c,name in cfg['课程'].items()},rows
+    return {c:data_course(p,c,name,mapping,outline,cfg.get('编号方式')=='按书序') for c,name in cfg['课程'].items()},rows
 
 def problems(data):
     return [msg for pack in data.values() for msg in pack['problems']]
 def review_rows(items):
-    return [{'题号':z['n'],'校验码':z['stamp'],'独立结果':'','核对依据':'','结论':''}for z in items]
+    return [{'题号':z.get('source_n',z['n']),'校验码':z['stamp'],'独立结果':'','核对依据':'','结论':''}for z in items]

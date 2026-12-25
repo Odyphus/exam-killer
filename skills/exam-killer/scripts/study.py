@@ -112,7 +112,7 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
             if not pics and x.get('diagram'):
                 pics = [real_file(p/'数据/pic', x['diagram'])]
         else:
-            pics = [real_file(p/'附图',figures[n])] if x.get('diagram') else []
+            pics = [real_file(p/'附图',figures[x.get('source_n',n)])] if x.get('diagram') else []
         if pics:
             row['题图'] = [str(f) for f in pics]
         return row
@@ -131,6 +131,8 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
                 row['待核对'] = x['review']
             else:
                 row.update(考点=x['topic'], 答案=x['a'], 解析=x['why'], 出处=x['src'])
+                if x.get('lesson_point'):
+                    row['对应考点'] = x['lesson_point']
                 if fixed:
                     row['答案页'] = pages[n][1]
                     if x.get('err'):
@@ -140,6 +142,10 @@ def window(p, course, *, start=None, chapter=None, tier=None, ids=None,
                     diagrams = sorted((ASSETS/'study').glob(f'{c}-{n:03d}-A*.png'))
                     if diagrams:
                         row['答图'] = [str(f) for f in diagrams]
+                if x.get('training'):
+                    row['书写建议']=x['training']+' · '+x['practice']
+                if x.get('tool_label'):
+                    row['工具跟练']=x['tool_label']+' · '+x['tool_note']
                 if fixed and c == 'or':
                     if n in coach.ALL:
                         row['计算器跟练'] = coach.ALL[n]

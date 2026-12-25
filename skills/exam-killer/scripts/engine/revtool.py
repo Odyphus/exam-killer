@@ -1,5 +1,6 @@
 """Build an offline review page from the current edition and its crop records."""
 import argparse
+from html import escape
 from audit590.route import ROUTE,FULL,validate as check_route,advice
 from audit590 import coach,rounds
 from formula import notation
@@ -150,6 +151,15 @@ def build(input_file, output_file, dpi=300):
             assert it['n']==q['n']==a['n']
             assert a['i']==q['i']==pos and {'rank','chap','sec','old','form'}<=q.keys()
             q['supplement']=bool(it.get('supplement'))
+            if it.get('training'):
+                q['training']=it['training']
+                qprefix='<small>'+escape(it['training'])+'</small>'
+                mobile[pos][0]=qprefix+mobile[pos][0]
+                expl='<p><b>练习要求</b>　'+escape(it['practice'])+'</p>'+expl
+            if it.get('tool_label'):
+                expl+='<p><b>'+escape(it['tool_label'])+'</b>　'+escape(it['tool_note'])+'</p>'
+            if it.get('lesson_point'):
+                expl='<p><b>对应考点</b>　'+escape(it['lesson_point'])+'</p>'+expl
             q.update(extra=[notation.browser(it,v) for v in it['extra']] if it.get('extra') else None,topic=it['topic'],title=notation.convert(code,it['n'],it['title'],'title'),hint=it['hint'],readQ=mobile[pos][0],readA=mobile[pos][1],src=it['src'],rel=it['related'],why=expl,
                      page=qs[pos]['page'],apage=af['questions'][pos]['page'],answer={k:a[k] for k in ['i','n','h','img','space']})
         if code=='or':
@@ -202,6 +212,11 @@ def build(input_file, output_file, dpi=300):
     license_text = (LIB/"LICENSE.md").read_text("utf-8")
     template = (HERE/"revtemplate.html").read_text("utf-8")
     if all(b['code'] not in ('or','ph','ds') for b in books):
+        # Keep the fixed edition byte-identical. New books can open the
+        # explanation independently and show the final result afterwards.
+        template=template.replace("if(k==='showWhy'&&yes)reveal('showKey',true,false);","")
+        template=re.sub(r'(<button [^>]*id="showKey"[^>]*>[^<]*</button>)(<button [^>]*id="showWhy"[^>]*>[^<]*</button>)',r'\2\1',template)
+        template=re.sub(r'(?m)^(<div id="key" hidden>.*\n)(<div id="detail" hidden>.*\n<section id="extra".*\n)',r'\2\1',template)
         template=(template.replace('parsed.books.length!==3','parsed.books.length!==books.length')
           .replace('</style>', 'nav{overflow-x:auto;gap:20px;justify-content:flex-start}nav button{flex:none;max-width:95vw;white-space:normal}.leg[hidden],select[hidden]{display:none!important}</style>')
           .replace('请导入本版或上一版打印工具导出的 JSON 文件。','请核对题库版本。补题后可用工具目录内的进度迁移命令。')

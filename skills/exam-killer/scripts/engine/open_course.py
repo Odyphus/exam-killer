@@ -77,12 +77,14 @@ def toc(cv,code,ans,items,pages,indices,pn,where,man,groups):
         s='先做各章 A 组。'
         if extra:
             s='先做各章 A 组，再做 '+'、'.join(f'{v:03d}'for v in extra)+'。'
-            if width(s,9.5,'cn')>425:s='先做各章 A 组，再按解析册首轮清单补齐其余考点。'
-        if not any(z['rank']=='A' for z in items):s='按解析册首轮清单，每个考点先做一道。'
+            if width(s,8.2,'cn')>405:s='先做各章 A 组，再做勾题单上带下划线的题。'
+        if not any(z['rank']=='A' for z in items):s='先做勾题单上带下划线的题。'
         draw(cv,left+1,y+15,f'首轮 {len(rounds.suggest(items))} 题',9.5,'bd',.09)
-        draw(cv,left+72,y+15,s,9.5,'cn',.14)
+        draw(cv,left+72,y+15,s,fit(s,'cn',9.5,right-left-76,8.2),'cn',.14)
         draw(cv,left+1,y+30,'做题标记',9.5,'bd',.09)
-        draw(cv,left+72,y+30,'直接圈题号。做错标 ×，没把握标 △。二刷时先做这些题。',9.4,'cn',.18)
+        marks='直接圈题号。做错标 ×，没把握标 △。'
+        if any(z.get('training') for z in items):marks+='　“全”写出全部步骤，“练”先做关键步骤。'
+        draw(cv,left+72,y+30,marks,9.4,'cn',.18)
 
 def paper(code,items,folder,ans,layouts):
     name=names[code]
@@ -145,7 +147,10 @@ def notes(code,items,folder,qp,ap):
     out=['# '+name+' · 解析册',f"共 {len(items)} 题。按课本考点顺序编排，题号用于两次练习之间的对应。",info['scope'],
          '<a id="index"></a>\n\n## 首轮与二刷',
          f"首轮建议 {len(first)} 题，先做基础题，再补未覆盖的考点。做错、靠提示或超时都圈出题号。二刷时先独立重做，隔天再做一道同考点的变式。",
+         '**A 以外的首轮题**　'+('、'.join(qlink(n) for n in rounds.additional(items)) or '无'),
          '首轮题号　'+'、'.join(qlink(n) for n in first),'## 考点索引']
+    if any(z.get('training') for z in items):
+        out.insert(-1,'**练习要求**　“全”要算到结论。“练”可以先做关键步骤。同类题第一次做、做错或中途卡住都要补全。')
     for ch,group in groupby(items,key=lambda x:x['chap']):
         chunk=list(group)
         lines=['| 考点 | A | B | C |','|---|---|---|---|']
@@ -157,9 +162,12 @@ def notes(code,items,folder,qp,ap):
         for z in group:
             n=z['n']
             out+=[f'<a id="q{n:03d}"></a>\n\n### {n:03d}　'+z['title'],
-                  f"习题册 p.{qp[n]}　·　答案册 p.{ap[n]}　·　{z['form']}　·　{z['src']}",
-                  '**先想一步**　'+z['hint'],'**答案**　'+fmtanswer(z['a']),z['why'],
-                  '**选题理由**　'+z['reason'],
+                  f"习题册 p.{qp[n]}　·　答案册 p.{ap[n]}　·　{z['form']}",
+                  '**出处**　'+z['src'],'**考点**　'+z.get('lesson_point',z['topic']),
+                  *(['**'+z['training']+' · 练习要求**　'+z['practice']] if z.get('training') else []),
+                  '**先想一步**　'+z['hint'],'**解题过程**\n\n'+z['why'].replace('。\n','。\n\n').replace('\n\n\n','\n\n'),
+                  *(['**'+z['tool_label']+'**　'+z['tool_note']] if z.get('tool_label') else []),
+                  '**答案**　'+fmtanswer(z['a']),
                   ('同考点　'+'、'.join(qlink(t) for t in z['related'])+'　·　' if z['related'] else '')+'[返回索引](#index)']
     txt=preview_math('\n\n'.join(out)+'\n')
     (folder/('03_'+name+'_解析册.md')).write_text(txt,encoding='utf8')
@@ -190,6 +198,7 @@ def checklist(names,path):
         count=math.ceil(len(rows)/18)
         chunk=math.ceil(len(rows)/count)
         for j in range(0,len(rows),chunk):all_pages.append((c,name,rows[j:j+chunk]))
+    firsts={c:set(rounds.suggest(make(c))) for c in names}
     for pg,(code,name,rows) in enumerate(all_pages,1):
         cv.bookmarkPage('s'+str(pg));cv.addOutlineEntry(name+' · '+str(pg),'s'+str(pg),level=0)
         add(cv,LEFT,53,name,23,'title')
@@ -209,13 +218,14 @@ def checklist(names,path):
             add(cv,LEFT+143,cy+4,k,13.0,'tier',.12,'c')
             for i,z in enumerate(seq):
                 cx=LEFT+180+i*40.5
+                if k!='A' and z['n'] in firsts[code]:line(cv,cx-11,cy+8.5,cx+11,cy+8.5,.43,.55)
                 add(cv,cx,cy+4.3,f"{z['n']:03d}",13.3,'num',.05,'c')
             y+=step;prev=ch
         line(cv,LEFT,y,RIGHT,y,.33,.55)
         if y<670:
             add(cv,LEFT+2,y+28,'下次先做',10,'cn',.32)
             line(cv,LEFT+69,y+31,RIGHT,y+31,.72,.45)
-        add(cv,LEFT,798,'拍照时保留科目名和题号。',9.5,'cn',.18)
+        add(cv,LEFT,798,'拍照时保留科目名、章节和题号。下划线标出首轮要补的 B、C 题。',9.5,'cn',.18)
         add(cv,RIGHT,798,f'{pg} / {len(all_pages)}',10,'nf',.12,'r')
         cv.showPage()
     cv.save()

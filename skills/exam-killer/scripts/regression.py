@@ -96,6 +96,35 @@ def main():
         migrated,report=transfer(old,shifted,backup)
         current=migrated['books'][0]
         ok('换版只迁移未改动题，保留原进度',current['s']==[2,3]and current['notes']=={'3':'问'}and current['f']=={'2':'u','3':'m'}and backup['books'][0]['s']==[1,2,3]and '001' in '\n'.join(report))
+        # A printed number is a position. References, ledgers and notes must
+        # follow their own source even when that position is reused.
+        ordered=cfg|{'编号方式':'按书序'}
+        testdata=deepcopy(original)
+        testdata['题目'][2].update(训练='全',练习要求='对照第011题',题号引用={'练习要求':['第011题']})
+        check=dict(章=1,考法='列出独立事件',依据='示例原页',覆盖='部分',题号=[11],说明='未要求证明')
+        testdata['考法核对']=[check]
+        testdata['题目'][2]['讲解考点']='K03 识别事件'
+        save(src,testdata)
+        courses,_=collect(p,ordered)
+        ordered_items=courses['prob']['items']
+        ok('讲解考点随原题重排且不影响复核',[(x['source_n'],x['lesson_point']) for x in ordered_items if x.get('lesson_point')]==[(3,'K03 识别事件')] and not courses['prob']['problems'])
+        mapping={q['source_n']:q['n']for q in ordered_items}
+        ok('按书序连号，排除备选，复核身份不变',list(mapping.values())==list(range(1,12)) and mapping[11]!=11 and not courses['prob']['problems'])
+        ok('交叉引用和考法表均使用册号',courses['prob']['checks'][0]['册号']==[mapping[11]] and ordered_items[mapping[3]-1]['practice']==f'对照第{mapping[11]:03d}题')
+        testmark=deepcopy(backup)
+        testmark['books'][0].update(s=[11,4],f={'11':'w'},notes={'4':'笔记'})
+        converted,_=transfer(old,proof(ordered,courses)['groups'],testmark)
+        moved=converted['books'][0]
+        ok('跨号迁移勾选、记录和笔记',moved['s']==[mapping[11],mapping[4]] and moved['f']=={str(mapping[11]):'w'} and moved['notes']=={str(mapping[4]):'笔记'})
+        testdata['考法核对'][0]['题号']=[12]
+        save(src,testdata)
+        blocked('禁止用未入册的题冒充考法覆盖',lambda:collect(p,ordered),'未入册')
+        testdata['考法核对'][0]['题号']=[11]
+        testdata['题目'][2]['训练']='练'
+        del testdata['题目'][2]['练习要求']
+        save(src,testdata)
+        blocked('练习必须写明关键步骤',lambda:collect(p,ordered),'练习要求')
+        save(src,edited)
         rr=load(p/'prob.复核.json')
         rr[0]['校验码']=units['prob']['items'][0]['stamp']
         save(p/'prob.复核.json',rr)

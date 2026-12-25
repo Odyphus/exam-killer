@@ -30,6 +30,18 @@ def pdfcheck(path,ref=None):
 def numbers(path):
     return [int(n)for pg in PdfReader(path).pages for n in re.findall(r'(?m)^\s*(\d{3})\.\s*$',pg.extract_text())]
 
+def in_page_order(path,rows):
+    # Read the printed labels, independently of the source and the crop index.
+    with pdfium.PdfDocument(path) as doc:
+        for i,page in enumerate(doc,1):
+            with closing(page),closing(page.get_textpage()) as text:
+                labels=[int(n) for n in re.findall(r'(?m)^\s*([0-9]{3})\.(?!\d)',text.get_text_bounded())]
+            expected=[r['n'] for r in rows if r['page']==i]
+            if labels!=expected:
+                # An option or formula can start with a decimal or share a text line.
+                labels=[int(n)for n in re.findall(r'(?m)^\s*(\d{3})\.\s*$',PdfReader(path).pages[i-1].extract_text())]
+            need(labels==expected,f'{path.name} 第 {i} 页题号或顺序与版面记录不符。')
+
 def checklist(path,groups,fixed):
     reader=PdfReader(path)
     allnums={k:[]for k in groups}
@@ -117,6 +129,7 @@ def validate_selector(unit,b,base):
         need(q['sec'] in b['paper'] and set(q['rel'])<=set(ids) and q['n']not in q['rel'],msg+' 二刷导航或同考点链接错误。')
         if base is None:
             need(q['rel']==src['related'],msg+' 关联题顺序不符。')
+            if 'training' in src:need(q.get('training')==src['training'],msg+' 全练标记不一致。')
             if src.get('diagram'):need('data:image/png' in q['readQ'],msg+' 题图缺失。')
     if b['code']=='ph':
         need(len(b.get('sets',[]))==4 and len(set(sum(b['sets'],[])))==100,'大物四套卷的题数或重复题有误。')
@@ -157,6 +170,15 @@ def validate_books(stage,info,base=None):
             rows=doc['questions'];file=real_file(stage,doc['file'])
             need(file.parent==books/name and file.name.startswith('02_' if ans else '01_'),name+' 题答册文件不对应。')
             need([(int(z['id'][:-1]),z['page']) for z in layout['questions']]==[(t['n'],t['page']) for t in rows] and [r['n']for r in rows]==nums,name+' 排版清单错位。')
+            if not base and info['cfg'].get('编号方式')=='按书序':
+                expected=list(range(1,len(items)+1))
+                in_page_order(file,rows)
+                need(nums==expected,file.name+' 正文题号必须按页内阅读顺序从 001 连续递增。请重查筛选与版序。')
+                if not ans:
+                    order=[(r['page'],r['top']) for r in rows]
+                    need(order==sorted(order) and len(set(order))==len(order),file.name+' 题目位置与册号顺序不一致。')
+                    ids=load(audit/'源号与册号.json').get(c)
+                    need(ids==[{'源号':q['source_n'],'册号':q['n']} for q in items],name+' 题号对照与成品不符。')
             count,err=worksheet.check(file,layout)
             need(not err,file.name+'　'+'　'.join(err[:6]))
             need(count==stats['页数'][file.name],name+' 阅读器之间页数不符。')

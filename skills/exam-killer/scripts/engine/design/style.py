@@ -84,7 +84,9 @@ def number(cv,it,start,baseline,ans):
  if not ans and not book:
   if cv:
    cv.setStrokeGray(.53);cv.setLineWidth(.6);cv.rect(left+1,H-start-baseline-14,8,8,fill=0,stroke=1)
- if not ans and it['subject']=='or' and n in ROUTE:
+ if not ans and it.get('training'):
+  draw(cv,left+(5 if book else 12),start+baseline+14,it['training'],8.6,'bd',.15)
+ elif not ans and it['subject']=='or' and n in ROUTE:
   draw(cv,left+(5 if book else 12),start+baseline+14,ROUTE[n][0],8.6,'bd',.15)
 def option_grid(cv,it,x,y,w,vv,fs,lh):
  def textwidth(v,f):
@@ -162,9 +164,9 @@ def question(cv,it,y,ans=False):
    ww=min(it['side'],right-x-3)
    y=illustration(cv,it,x+(right-x-ww)/2,y+2,ww)
  y=graph(cv,it,y)
- if it['subject']=='or' and num in coach.ALL:
-  hint=coach.label(num)
+ if it.get('tool_label') or it['subject']=='or' and num in coach.ALL:
+  hint=it.get('tool_label') or coach.label(num)
   draw(cv,x,y+13.5,hint,8.95,'cn',.26)
   y+=17
  y=worksheet(cv,it,y)
- return max(y+3,start+(26 if not book or it['subject']=='or' and num in ROUTE else 0))
+ return max(y+3,start+(26 if not book or it.get('training') or it['subject']=='or' and num in ROUTE else 0))

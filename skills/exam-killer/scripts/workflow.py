@@ -14,6 +14,8 @@ def proof(cfg,data,draft=False):
             one={k:t[k] for k in ('n','rank','chap','sec','form','topic','old','src','hint','related')}
             one['rows']=RULES.get(t['n'],0) if c=='or' else t.get('rows',0)
             one['diagram']=bool(t.get('diagram'))
+            if 'source_n' in t:one['source_n']=t['source_n']
+            if 'training' in t:one['training']=t['training']
             one['stamp']=t.get('stamp',signature(t))
             one['attempt_stamp']=t.get('attempt_stamp',one['stamp'])
             items.append(one)

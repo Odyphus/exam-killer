@@ -1,10 +1,10 @@
 """Use the actual question order in both public selections and student editions."""
 def suggest(items):
-    selected={(x['chap'],x['topic']) for x in items if x['rank']=='A' or x.get('first')}
+    selected={(x['chap'],x['topic']) for x in items if x['rank']=='A' or x.get('first') or x.get('training')=='全'}
     order=[]
     for x in items:
         point=(x['chap'],x['topic'])
-        if x['rank']=='A' or x.get('first') or point not in selected:
+        if x['rank']=='A' or x.get('first') or x.get('training')=='全' or point not in selected:
             order.append(x['n'])
             selected.add(point)
     return order
